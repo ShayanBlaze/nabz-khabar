@@ -30,7 +30,7 @@
     :root {
       --bg-canvas: #F5F0E6;
       --glass-bg: rgba(253, 250, 244, 0.76);
-      --glass-bg-strong: rgba(253, 250, 244, 0.90);
+      --glass-bg-strong: rgba(253, 250, 244, 0.92);
       --glass-border: rgba(255, 252, 245, 0.92);
       --glass-ring: rgba(168, 152, 128, 0.22);
       --glass-shadow: 0 12px 32px -12px rgba(84, 67, 44, 0.10), 0 2px 6px -1px rgba(84, 67, 44, 0.05);
@@ -43,7 +43,7 @@
     html.dark {
       --bg-canvas: #0B0F19;
       --glass-bg: rgba(26, 34, 54, 0.68);
-      --glass-bg-strong: rgba(21, 27, 46, 0.92);
+      --glass-bg-strong: rgba(21, 27, 46, 0.94);
       --glass-border: rgba(255, 255, 255, 0.10);
       --glass-ring: rgba(255, 255, 255, 0.08);
       --glass-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55), 0 2px 8px -1px rgba(0, 0, 0, 0.35);
@@ -62,7 +62,6 @@
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    /* Warm paper-pastel ambient canvas in Light Mode, Deep navy-charcoal in Dark Mode */
     .ambient-canvas {
       position: fixed;
       inset: 0;
@@ -84,7 +83,6 @@
         linear-gradient(155deg, #0B0F19 0%, #101626 50%, #151B2E 100%);
     }
 
-    /* Spatial Editorial Glass Surfaces */
     .glass-panel {
       background: var(--glass-bg);
       backdrop-filter: blur(22px);
@@ -114,7 +112,6 @@
       transform: translateY(-2px);
     }
 
-    /* Mandatory Bold Tabular Numbers */
     .num {
       font-weight: 800 !important;
       font-feature-settings: "tnum" 1;
@@ -126,7 +123,6 @@
       color: var(--source-color);
     }
 
-    /* Hide scrollbar cleanly for thumb-friendly pills */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -135,7 +131,6 @@
       scrollbar-width: none;
     }
 
-    /* Smooth RTL Breaking News Ticker */
     @keyframes ticker-rtl {
       0% { transform: translateX(0); }
       100% { transform: translateX(50%); }
@@ -143,13 +138,12 @@
     .ticker-track {
       display: flex;
       width: max-content;
-      animation: ticker-rtl 36s linear infinite;
+      animation: ticker-rtl 40s linear infinite;
     }
     .ticker-wrap:hover .ticker-track {
       animation-play-state: paused;
     }
 
-    /* Clamp helpers */
     .line-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -163,12 +157,17 @@
       overflow: hidden;
     }
 
-    /* Read state subtle dimming */
     .article-read {
       opacity: 0.62;
     }
     .article-read:hover {
       opacity: 1;
+    }
+
+    /* FC Barcelona Blaugrana accent pill */
+    .barca-pill {
+      background: linear-gradient(110deg, #004D98 0%, #A50044 100%);
+      color: #FFFFFF;
     }
   </style>
 </head>
@@ -186,9 +185,7 @@
         <span>فوری</span>
       </div>
       <div class="ticker-wrap flex-1 overflow-hidden relative">
-        <div id="ticker-track" class="ticker-track items-center gap-8 text-xs sm:text-sm font-semibold">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="ticker-track" class="ticker-track items-center gap-8 text-xs sm:text-sm font-semibold"></div>
       </div>
     </div>
   </div>
@@ -223,15 +220,11 @@
             </div>
           </div>
 
-          <!-- Weekday Strip -->
-          <div id="weekday-strip" class="flex items-center gap-1 bg-stone-900/5 dark:bg-white/5 p-1 rounded-full overflow-x-auto no-scrollbar" aria-label="روزهای هفته">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="weekday-strip" class="flex items-center gap-1 bg-stone-900/5 dark:bg-white/5 p-1 rounded-full overflow-x-auto no-scrollbar" aria-label="روزهای هفته"></div>
         </div>
 
-        <!-- Controls: Search Capsule, Unread Toggle, View Switcher, Refresh, Theme -->
+        <!-- Controls -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Search Capsule -->
           <div class="relative flex-1 sm:flex-initial sm:w-60">
             <input
               id="search-input"
@@ -251,7 +244,6 @@
             >×</button>
           </div>
 
-          <!-- Unread Only Quick Filter -->
           <button
             id="unread-toggle"
             type="button"
@@ -262,14 +254,8 @@
             <span>فقط خوانده‌نشده</span>
           </button>
 
-          <!-- View Density Switcher -->
           <div class="inline-flex items-center p-1 rounded-full bg-stone-900/5 dark:bg-white/5 border border-stone-300/50 dark:border-white/10" role="group" aria-label="تراکم نمایش">
-            <button
-              id="view-bento-btn"
-              type="button"
-              title="نمای مجله‌ای نامتقارن"
-              class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1"
-            >
+            <button id="view-bento-btn" type="button" title="نمای مجله‌ای نامتقارن" class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <rect x="3" y="3" width="10" height="10" rx="2" />
                 <rect x="15" y="3" width="6" height="10" rx="2" />
@@ -277,12 +263,7 @@
               </svg>
               <span class="hidden sm:inline">مجله‌ای</span>
             </button>
-            <button
-              id="view-compact-btn"
-              type="button"
-              title="نمای تیتر فشرده"
-              class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1"
-            >
+            <button id="view-compact-btn" type="button" title="نمای تیتر فشرده" class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
               </svg>
@@ -290,30 +271,18 @@
             </button>
           </div>
 
-          <!-- Refresh Button -->
-          <button
-            id="refresh-btn"
-            type="button"
-            title="به‌روزرسانی اخبار"
-            class="w-9 h-9 rounded-full border border-stone-300/70 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition"
-          >
+          <button id="refresh-btn" type="button" title="به‌روزرسانی اخبار" class="w-9 h-9 rounded-full border border-stone-300/70 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition">
             <svg id="refresh-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-2.64-6.36" />
               <polyline points="21 3 21 9 15 9" />
             </svg>
           </button>
 
-          <!-- Theme Toggle -->
-          <button
-            id="theme-toggle"
-            type="button"
-            title="تغییر تم روز و شب"
-            class="w-9 h-9 rounded-full bg-[#1C1917] dark:bg-[#F5F0E6] text-[#F5F0E6] dark:text-[#1C1917] flex items-center justify-center shadow-sm hover:opacity-90 transition"
-          >
-            <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <button id="theme-toggle" type="button" title="تغییر تم روز و شب" class="w-9 h-9 rounded-full bg-[#1C1917] dark:bg-[#F5F0E6] text-[#F5F0E6] dark:text-[#1C1917] flex items-center justify-center shadow-sm hover:opacity-90 transition">
+            <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
-            <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="12" cy="12" r="5" />
               <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke-linecap="round" />
             </svg>
@@ -321,11 +290,11 @@
         </div>
       </div>
 
-      <!-- Fallback Connection Status Notice (Shown cleanly if /api/news is unreachable) -->
+      <!-- Fallback Connection Status Notice -->
       <div id="fallback-banner" class="hidden mt-4 px-4 py-2.5 rounded-2xl bg-[#FDE68A]/55 dark:bg-amber-400/15 border border-amber-400/50 dark:border-amber-300/25 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 font-semibold text-[#1C1917] dark:text-amber-200">
           <span>⚡</span>
-          <span id="fallback-message">اتصال به سرویس زنده برقرار نشد؛ نسخه پیش‌نمایش هوشمند با اخبار نمونه نمایش داده می‌شود.</span>
+          <span id="fallback-message">اتصال به سرویس زنده برقرار نشد؛ نسخه پیش‌نمایش با اخبار نمونه بین‌المللی و بارسلونا نمایش داده می‌شود.</span>
         </div>
         <button id="retry-live-btn" type="button" class="px-3 py-1 rounded-full bg-[#1C1917] text-[#F5F0E6] dark:bg-amber-300 dark:text-[#1C1917] font-bold hover:opacity-90 transition">
           تلاش مجدد
@@ -334,17 +303,18 @@
     </header>
 
     <!-- 3. Thumb-Friendly Category Pills -->
-    <nav class="mb-6 -mx-1 px-1 overflow-x-auto no-scrollbar" aria-label="دسته‌بندی اخبار">
-      <div id="category-pills" class="flex items-center gap-2 min-w-max py-1">
-        <!-- Populated dynamically -->
-      </div>
+    <nav class="mb-3 -mx-1 px-1 overflow-x-auto no-scrollbar" aria-label="دسته‌بندی اخبار">
+      <div id="category-pills" class="flex items-center gap-2 min-w-max py-1"></div>
     </nav>
 
-    <!-- 4. Main Layout: Asymmetric Editorial Grid (8 cols) + Live Stream Sidebar (4 cols) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Primary Editorial Feed -->
+    <!-- 3b. Sports Sub-Filter Bar (Shown when Sports tab is active, featuring FC Barcelona) -->
+    <div id="sports-subfilter-bar" class="hidden mb-5 -mx-1 px-1 overflow-x-auto no-scrollbar">
+      <div id="sports-subfilter-pills" class="inline-flex items-center gap-2 p-1.5 rounded-full glass-panel"></div>
+    </div>
+
+    <!-- 4. Main Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-3">
       <main id="main-feed-container" class="lg:col-span-8 space-y-5">
-        <!-- Loading Skeletons initially -->
         <div id="loading-skeleton" class="grid grid-cols-1 md:grid-cols-12 gap-5">
           <div class="md:col-span-7 h-96 rounded-3xl glass-panel animate-pulse"></div>
           <div class="md:col-span-5 h-96 rounded-3xl glass-panel animate-pulse"></div>
@@ -362,27 +332,24 @@
               <span class="w-2.5 h-2.5 rounded-full bg-[#5B5BD6] animate-pulse"></span>
               <h2 class="text-base font-black">رصد لحظه‌ای</h2>
             </div>
-            <!-- Newest vs Most Covered Switcher -->
             <div class="inline-flex p-1 rounded-full bg-stone-900/5 dark:bg-white/5 border border-stone-300/50 dark:border-white/10 text-xs">
               <button id="stream-newest-btn" type="button" class="px-3 py-1 rounded-full font-bold transition">جدیدترین</button>
               <button id="stream-trending-btn" type="button" class="px-3 py-1 rounded-full font-bold transition">پرتکرارترین</button>
             </div>
           </div>
 
-          <div id="live-stream-list" class="divide-y divide-stone-300/40 dark:divide-white/10">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="live-stream-list" class="divide-y divide-stone-300/40 dark:divide-white/10"></div>
 
           <div class="mt-4 pt-3 border-t border-stone-300/40 dark:border-white/10 flex items-center justify-between text-[11px] text-stone-500 dark:text-slate-400">
             <span>آخرین همگام‌سازی: <span id="last-sync-time" class="num text-stone-700 dark:text-slate-200">--:--</span></span>
-            <span id="sources-health" class="num font-bold text-[#5B5BD6] dark:text-indigo-400">۱۰ منبع</span>
+            <span id="sources-health" class="num font-bold text-[#5B5BD6] dark:text-indigo-400">۲۲ منبع معتبر</span>
           </div>
         </section>
       </aside>
     </div>
   </div>
 
-  <!-- 5. Redesigned Article Reader Modal -->
+  <!-- 5. Redesigned Article Reader Modal (with Instant Translation + Google Translate) -->
   <div
     id="article-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-stone-950/55 dark:bg-black/70 backdrop-blur-md transition-opacity duration-300 opacity-0"
@@ -396,18 +363,13 @@
     >
       <!-- Modal Top Toolbar -->
       <div class="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-stone-300/40 dark:border-white/10 shrink-0">
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0 flex-wrap">
           <span id="modal-category-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shrink-0"></span>
+          <span id="modal-barca-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold barca-pill shrink-0">🔵🔴 بارسلونا</span>
           <span id="modal-breaking-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#FDE68A] text-[#1C1917] shrink-0"></span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button
-            id="modal-bookmark-top"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition"
-          >
-            <!-- Updated dynamically -->
-          </button>
+          <button id="modal-bookmark-top" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition"></button>
           <button
             id="modal-close-btn"
             type="button"
@@ -419,10 +381,7 @@
 
       <!-- Modal Scrollable Content -->
       <div class="overflow-y-auto flex-1">
-        <!-- Cover Image or Editorial Gradient Banner -->
-        <div id="modal-media-wrap" class="relative w-full h-56 sm:h-72 overflow-hidden">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="modal-media-wrap" class="relative w-full h-56 sm:h-72 overflow-hidden"></div>
 
         <div class="p-6 sm:p-8 space-y-5">
           <!-- Full Metadata Bar -->
@@ -437,10 +396,36 @@
             <span id="modal-sources-count" class="hidden px-2.5 py-0.5 rounded-full bg-[#FDE68A] text-[#1C1917] text-xs num"></span>
           </div>
 
-          <!-- Large High-Contrast Headline -->
+          <!-- Smart Translation Bar (Shown automatically for English/International articles) -->
+          <div id="modal-translate-bar" class="hidden flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-[#5B5BD6]/10 dark:bg-indigo-500/15 border border-[#5B5BD6]/25 dark:border-indigo-400/25">
+            <div class="flex items-center gap-2 text-xs font-bold text-stone-700 dark:text-indigo-200">
+              <span>🌐</span>
+              <span id="translate-status-label">این خبر از مرجع بین‌المللی به زبان انگلیسی است</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="modal-translate-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#5B5BD6] text-white hover:bg-[#4949C6] shadow-sm transition"
+              >
+                <span>✨ ترجمه آنی به فارسی</span>
+              </button>
+              <a
+                id="modal-gtranslate-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/80 dark:bg-white/10 text-stone-800 dark:text-slate-100 border border-stone-300/60 dark:border-white/15 hover:bg-white dark:hover:bg-white/20 transition"
+              >
+                <span>باز کردن در Google Translate ↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Large High-Contrast Headline (Dynamic RTL/LTR) -->
           <h2 id="modal-title" class="text-xl sm:text-3xl font-black leading-snug text-[#1C1917] dark:text-white"></h2>
 
-          <!-- Full Readable Summary -->
+          <!-- Full Readable Summary (Dynamic RTL/LTR) -->
           <p id="modal-summary" class="text-base sm:text-lg leading-8 text-stone-700 dark:text-slate-200 font-normal"></p>
 
           <!-- Topic Tags -->
@@ -450,12 +435,8 @@
 
       <!-- Modal Footer -->
       <div class="px-5 sm:px-7 py-4 border-t border-stone-300/40 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-stone-900/[0.02] dark:bg-white/[0.02]">
-        <div class="flex items-center gap-2">
-          <button
-            id="modal-bookmark-footer"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition"
-          ></button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="modal-bookmark-footer" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition"></button>
           <button
             id="modal-copy-btn"
             type="button"
@@ -467,6 +448,15 @@
             </svg>
             <span>کپی لینک</span>
           </button>
+          <a
+            id="modal-gtranslate-page-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border border-[#5B5BD6]/30 bg-[#5B5BD6]/10 text-[#5B5BD6] dark:text-indigo-300 hover:bg-[#5B5BD6]/20 transition"
+          >
+            <span>ترجمه کل صفحه ↗</span>
+          </a>
         </div>
 
         <a
@@ -495,7 +485,6 @@
     (() => {
       'use strict';
 
-      // --- Storage Safe Wrappers ---
       const storage = {
         get(key, fallback) {
           try {
@@ -509,12 +498,11 @@
           try {
             localStorage.setItem(key, JSON.stringify(value));
           } catch {
-            // Ignore restricted storage environments
+            // ignore
           }
         },
       };
 
-      // --- Persian Formatting & Jalali Helpers ---
       const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
       const JALALI_MONTHS = [
         'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
@@ -537,8 +525,7 @@
         if (parts.length !== 3) return jalaliDate;
         const mIdx = parseInt(parts[1], 10) - 1;
         const day = parseInt(parts[2], 10);
-        const monthName = JALALI_MONTHS[mIdx] || '';
-        return `${toFa(day)} ${monthName}`;
+        return `${toFa(day)} ${JALALI_MONTHS[mIdx] || ''}`;
       }
 
       function getCurrentTehranJalali() {
@@ -549,7 +536,6 @@
         const gd = d.getUTCDate();
         const hh = String(d.getUTCHours()).padStart(2, '0');
         const mm = String(d.getUTCMinutes()).padStart(2, '0');
-        // JS getUTCDay(): 0=Sun..6=Sat -> Persian 0=Sat..6=Fri
         const persianWeekdayIdx = (d.getUTCDay() + 1) % 7;
 
         const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -583,13 +569,28 @@
         };
       }
 
-      // --- Editorial SVG Cover Generator (Zero External Placeholder Dependencies) ---
-      function buildEditorialCover(category, seed = 0) {
+      function buildEditorialCover(category, seed = 0, isBarca = false) {
+        if (isBarca) {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bgb${seed}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#003366"/>
+                <stop offset="50%" stop-color="#004D98"/>
+                <stop offset="100%" stop-color="#A50044"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="450" fill="url(#bgb${seed})"/>
+            <circle cx="190" cy="120" r="210" fill="#EDBB00" fill-opacity="0.16"/>
+            <circle cx="660" cy="360" r="220" fill="#A50044" fill-opacity="0.35"/>
+            <path d="M0 330 Q 250 245 480 315 T 800 270 L 800 450 L 0 450 Z" fill="#FFFFFF" fill-opacity="0.06"/>
+          </svg>`;
+          return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
         const themes = {
-          tech: ['#1E1B4B', '#4338CA', '#818CF8', 'تکنولوژی و هوش مصنوعی'],
-          sports: ['#064E3B', '#047857', '#34D399', 'ورزش و رقابت'],
-          economy: ['#451A03', '#B45309', '#FBBF24', 'اقتصاد و بازار'],
-          world: ['#172554', '#1D4ED8', '#60A5FA', 'جهان و دانش'],
+          tech: ['#1E1B4B', '#4338CA', '#818CF8'],
+          sports: ['#064E3B', '#047857', '#34D399'],
+          economy: ['#451A03', '#B45309', '#FBBF24'],
+          world: ['#172554', '#1D4ED8', '#60A5FA'],
         };
         const [c1, c2, c3] = themes[category] || themes.world;
         const cx1 = 18 + ((seed * 19) % 55);
@@ -606,16 +607,30 @@
           <circle cx="${cx1 * 8}" cy="120" r="190" fill="${c3}" fill-opacity="0.22"/>
           <circle cx="${cx2 * 8}" cy="360" r="230" fill="#FDE68A" fill-opacity="0.14"/>
           <path d="M0 320 Q 220 240 420 310 T 800 280 L 800 450 L 0 450 Z" fill="#FFFFFF" fill-opacity="0.06"/>
-          <g stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1">
-            <line x1="0" y1="110" x2="800" y2="110"/>
-            <line x1="0" y1="225" x2="800" y2="225"/>
-            <line x1="0" y1="340" x2="800" y2="340"/>
-          </g>
         </svg>`;
         return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
       }
 
-      // --- Resilient Fallback Dataset (Used seamlessly if /api/news is unreachable) ---
+      // Built-in preview translations for offline demo items so translation works even in preview
+      const DEMO_TRANSLATIONS = {
+        'demo-barca-01': {
+          title: 'بارسلونا برای دیدار حساس لالیگا با بازگشت پدری و آمادگی کامل لامین یامال آماده می‌شود',
+          summary: 'هانسی فلیک در نشست خبری پیش از بازی تأیید کرد پدری تمرینات گروهی را بدون مشکل پشت سر گذاشته و خط میانی بارسلونا با ترکیب کامل به میدان می‌رود. لامین یامال و رافینیا نیز با تمرکز بر پرس از جلو و انتقال سریع توپ در فرم ایده‌آل قرار دارند.',
+        },
+        'demo-tech-02': {
+          title: 'معماری جدید هوش مصنوعی روی دستگاه، مصرف انرژی مدل‌های زبانی را ۴۰ درصد کاهش می‌دهد',
+          summary: 'پژوهشگران سخت‌افزار و نرم‌افزار از تکنیک کوانتیزاسیون جدیدی رونمایی کردند که اجرای مدل‌های استدلالی را مستقیماً روی گوشی و لپ‌تاپ با تأخیر زیر ۲۰۰ میلی‌ثانیه ممکن می‌کند و نیاز به پردازش ابری را به حداقل می‌رساند.',
+        },
+        'demo-eco-04': {
+          title: 'صعود بازارهای سهام جهانی هم‌زمان با کاهش نگرانی‌های تورمی و رشد بخش نیمه‌رسانا',
+          summary: 'شاخص‌های کلیدی بورس در اروپا و آمریکا پس از انتشار داده‌های تازه تورمی و گزارش درآمدی فراتر از انتظار شرکت‌های تراشه‌ساز با رشد قابل توجه همراه شدند و توجه سرمایه‌گذاران به نشست آتی بانک‌های مرکزی معطوف شده است.',
+        },
+        'demo-world-06': {
+          title: 'کشف نشانه‌های تازه از بخار آب در جو سیاره فراخورشیدی هم‌اندازه زمین توسط تلسکوپ فضایی',
+          summary: 'تیم بین‌المللی اخترشناسان با بررسی طیف‌های مادون‌قرمز تازه، شواهد دقیقی از ترکیب‌های کربنی و بخار آب در جو یک سیاره فراخورشیدی در فاصله ۱۲۰ سال نوری ثبت کردند که افق تازه‌ای در پژوهش‌های زیست‌پذیری کیهانی می‌گشاید.',
+        },
+      };
+
       function createFallbackArticles() {
         const now = Date.now();
         const today = getCurrentTehranJalali();
@@ -629,142 +644,169 @@
 
         return [
           {
-            id: 'demo-tech-01',
-            title: 'نسل جدید مدل‌های هوش مصنوعی روی دستگاه با مصرف انرژی ۴۰ درصد کمتر معرفی شد',
-            summary: 'پژوهشگران حوزه پردازش لبه‌ای از معماری جدیدی رونمایی کردند که اجرای مدل‌های زبانی پیشرفته را مستقیماً روی گوشی‌های هوشمند و لپ‌تاپ‌ها بدون نیاز به سرور ابری ممکن می‌کند. به گفته توسعه‌دهندگان، این فناوری علاوه بر حفظ حریم خصوصی کاربر، سرعت پاسخ‌دهی را به زیر ۲۰۰ میلی‌ثانیه کاهش داده و مصرف باتری را به‌طور محسوسی بهینه کرده است.',
+            id: 'demo-barca-01',
+            title: 'FC Barcelona gear up for key La Liga clash as Pedri returns to full training alongside Lamine Yamal',
+            summary: 'Hansi Flick confirmed in his pre-match briefing that Pedri completed full group training without discomfort, giving Barcelona a major midfield boost. Lamine Yamal and Raphinha also looked razor-sharp in high-pressing drills ahead of the weekend fixture.',
+            url: 'https://www.barcablaugranes.com/',
+            source: 'Barca Blaugranes',
+            category: 'sports',
+            categoryLabel: 'ورزشی',
+            subCategory: 'barcelona',
+            isBarca: true,
+            lang: 'en',
+            ...mkTime(11),
+            readTime: '۳ دقیقه',
+            relatedSourcesCount: 5,
+            isBreaking: true,
+            tags: ['بارسلونا', 'La Liga', 'Lamine Yamal'],
+            image: buildEditorialCover('sports', 1, true),
+          },
+          {
+            id: 'demo-tech-02',
+            title: 'New on-device AI architecture cuts local inference power consumption by 40 percent',
+            summary: 'Hardware and ML researchers unveiled a low-bit quantization runtime that runs reasoning models natively on smartphones and laptops under 200ms latency, preserving user privacy while dramatically extending battery life.',
+            url: 'https://www.theverge.com/',
+            source: 'The Verge',
+            category: 'tech',
+            categoryLabel: 'تکنولوژی',
+            subCategory: null,
+            isBarca: false,
+            lang: 'en',
+            ...mkTime(19),
+            readTime: '۴ دقیقه',
+            relatedSourcesCount: 4,
+            isBreaking: true,
+            tags: ['AI', 'Hardware', 'The Verge'],
+            image: buildEditorialCover('tech', 2),
+          },
+          {
+            id: 'demo-tech-03',
+            title: 'نسل جدید تراشه‌های موبایل با تمرکز بر پردازش گرافیکی و هوش مصنوعی معرفی شد',
+            summary: 'بررسی‌های اولیه نشان می‌دهد معماری ۳ نانومتری جدید علاوه بر افزایش ۲۸ درصدی عملکرد تک‌هسته‌ای، پایداری حرارتی بسیار بهتری در بازی‌های سنگین و پردازش‌های تصویری ارائه می‌دهد.',
             url: 'https://www.zoomit.ir/',
             source: 'زومیت',
             category: 'tech',
             categoryLabel: 'تکنولوژی',
-            ...mkTime(14),
+            subCategory: null,
+            isBarca: false,
+            lang: 'fa',
+            ...mkTime(31),
             readTime: '۴ دقیقه',
-            relatedSourcesCount: 5,
+            relatedSourcesCount: 3,
             isBreaking: true,
-            tags: ['هوش مصنوعی', 'تراشه', 'موبایل'],
-            image: buildEditorialCover('tech', 1),
+            tags: ['تراشه', 'موبایل', 'هوش مصنوعی'],
+            image: buildEditorialCover('tech', 3),
           },
           {
-            id: 'demo-eco-02',
-            title: 'تحلیل بازار سرمایه: رشد شاخص هم‌وزن و افزایش ورود نقدینگی به صنایع صادرات‌محور',
-            summary: 'در معاملات امروز بازار سهام، گروه‌های فلزات اساسی، پتروشیمی و دارویی با تقاضای پایدار خریداران همراه شدند و ارزش معاملات خرد به بالاترین سطح دو هفته اخیر رسید. کارشناسان اقتصادی ثبات نرخ بهره و انتشار گزارش‌های فصلی فراتر از انتظار شرکت‌ها را عامل اصلی بازگشت اعتماد سرمایه‌گذاران ارزیابی می‌کنند.',
-            url: 'https://donya-e-eqtesad.com/',
-            source: 'دنیای اقتصاد',
+            id: 'demo-eco-04',
+            title: 'Global equities rally as cooling inflation data lifts semiconductor and clean-energy stocks',
+            summary: 'Major European and US indices climbed after fresh macro figures pointed to easing price pressures, while stronger-than-expected chipmaker guidance fueled renewed institutional appetite across tech and energy sectors.',
+            url: 'https://www.cnbc.com/',
+            source: 'CNBC',
             category: 'economy',
             categoryLabel: 'اقتصادی',
-            ...mkTime(26),
+            subCategory: null,
+            isBarca: false,
+            lang: 'en',
+            ...mkTime(44),
             readTime: '۳ دقیقه',
             relatedSourcesCount: 4,
             isBreaking: true,
-            tags: ['بورس', 'صادرات', 'بازار سرمایه'],
-            image: buildEditorialCover('economy', 2),
+            tags: ['Markets', 'Inflation', 'Stocks'],
+            image: buildEditorialCover('economy', 4),
           },
           {
-            id: 'demo-sports-03',
-            title: 'تغییرات تاکتیکی کادر فنی تیم ملی پیش از دیدار حساس هفته آینده در مرحله انتخابی',
-            summary: 'در تمرین نوبت عصر تیم ملی فوتبال، کادر فنی با تمرکز بر پرس از بالا و انتقال سریع توپ از میانه میدان، ترکیب احتمالی خط حمله را محک زد. بازیکنان لژیونر نیز پس از ریکاوری کامل به تمرینات گروهی اضافه شدند و شرایط بدنی نفرات اصلی برای بازی پیش‌رو کاملاً مطلوب گزارش شده است.',
+            id: 'demo-barca-05',
+            title: 'گزارش ویژه از درخشش آکادمی لاماسیا؛ نقش ستاره‌های جوان در ترکیب اصلی بارسلونا',
+            summary: 'آمارهای فصل جاری نشان می‌دهد بارسلونا بیشترین دقایق بازی را در میان پنج لیگ معتبر اروپا به بازیکنان زیر ۲۱ سال اختصاص داده و ستاره‌های پرورش‌یافته در لاماسیا ستون فقرات تاکتیک تهاجمی تیم را تشکیل می‌دهند.',
             url: 'https://www.varzesh3.com/',
             source: 'ورزش۳',
             category: 'sports',
             categoryLabel: 'ورزشی',
-            ...mkTime(38),
-            readTime: '۳ دقیقه',
+            subCategory: 'barcelona',
+            isBarca: true,
+            lang: 'fa',
+            ...mkTime(58),
+            readTime: '۴ دقیقه',
             relatedSourcesCount: 3,
             isBreaking: true,
-            tags: ['تیم ملی', 'فوتبال', 'انتخابی'],
-            image: buildEditorialCover('sports', 3),
+            tags: ['بارسلونا', 'لاماسیا', 'فوتبال'],
+            image: buildEditorialCover('sports', 5, true),
           },
           {
-            id: 'demo-world-04',
-            title: 'دستاورد تازه تلسکوپ فضایی در رصد جو سیارات فراخورشیدی مشابه زمین',
-            summary: 'تیم بین‌المللی اخترشناسان با تحلیل داده‌های طیف‌سنجی مادون‌قرمز، نشانه‌های روشنی از بخار آب و ترکیب‌های کربنی در جو یک سیاره فراخورشیدی در فاصله ۱۲۰ سال نوری کشف کردند. این یافته گام مهمی در شناخت شرایط زیست‌پذیری منظومه‌های دوردست و دقیق‌تر کردن مدل‌های اقلیمی کیهانی به شمار می‌رود.',
-            url: 'https://feeds.bbci.co.uk/persian/rss.xml',
-            source: 'بی‌بی‌سی فارسی',
+            id: 'demo-world-06',
+            title: 'Space telescope detects clear water vapor signatures in atmosphere of Earth-sized exoplanet',
+            summary: 'An international astronomy team analyzed infrared spectroscopy data revealing carbon-bearing molecules and water vapor on a temperate exoplanet 120 light-years away, marking a milestone in habitability research.',
+            url: 'https://www.bbc.com/news/world',
+            source: 'BBC World',
             category: 'world',
             categoryLabel: 'جهان و دانش',
-            ...mkTime(52),
+            subCategory: null,
+            isBarca: false,
+            lang: 'en',
+            ...mkTime(76),
             readTime: '۵ دقیقه',
-            relatedSourcesCount: 4,
+            relatedSourcesCount: 3,
             isBreaking: true,
-            tags: ['فضا', 'دانش', 'پژوهش'],
-            image: buildEditorialCover('world', 4),
-          },
-          {
-            id: 'demo-tech-05',
-            title: 'استاندارد جدید باتری‌های حالت جامد وارد فاز تولید آزمایشی برای خودروهای برقی شد',
-            summary: 'چند شرکت بزرگ تولیدکننده باتری اعلام کردند خط تولید پایلوت سلول‌های حالت جامد با چگالی انرژی ۴۰۰ وات‌ساعت بر کیلوگرم را راه‌اندازی کرده‌اند. این نسل از باتری‌ها امکان پیمایش بیش از ۹۰۰ کیلومتر با یک بار شارژ ۱۵ دقیقه‌ای را فراهم می‌کند و ایمنی حرارتی بسیار بالاتری نسبت به نمونه‌های لیتیوم‌یونی فعلی دارد.',
-            url: 'https://digiato.com/',
-            source: 'دیجیاتو',
-            category: 'tech',
-            categoryLabel: 'تکنولوژی',
-            ...mkTime(85),
-            readTime: '۴ دقیقه',
-            relatedSourcesCount: 2,
-            isBreaking: false,
-            tags: ['باتری', 'خودرو برقی', 'انرژی'],
-            image: buildEditorialCover('tech', 5),
-          },
-          {
-            id: 'demo-eco-06',
-            title: 'گزارش بانک جهانی از چشم‌انداز رشد تجارت دیجیتال و خدمات ابری در خاورمیانه',
-            summary: 'بر اساس گزارش جدید نهادهای بین‌المللی، سرمایه‌گذاری در زیرساخت‌های دیتاسنتر و فین‌تک در منطقه طی سال جاری بیش از ۲۲ درصد رشد داشته است. تحلیلگران معتقدند توسعه پرداخت‌های برون‌مرزی و هوشمندسازی زنجیره تأمین می‌تواند سهم اقتصاد دیجیتال را در تولید ناخالص داخلی کشورهای منطقه دو برابر کند.',
-            url: 'https://www.isna.ir/',
-            source: 'ایسنا',
-            category: 'economy',
-            categoryLabel: 'اقتصادی',
-            ...mkTime(115),
-            readTime: '۴ دقیقه',
-            relatedSourcesCount: 2,
-            isBreaking: false,
-            tags: ['اقتصاد دیجیتال', 'تجارت', 'فین‌تک'],
-            image: buildEditorialCover('economy', 6),
+            tags: ['Space', 'Science', 'NASA'],
+            image: buildEditorialCover('world', 6),
           },
           {
             id: 'demo-sports-07',
-            title: 'برنامه کامل رقابت‌های هفته جدید لیگ قهرمانان و وضعیت مصدومان تیم‌های مدعی',
-            summary: 'در آستانه آغاز دور حساس رقابت‌های باشگاهی، چند تیم مدعی با بازگشت ستاره‌های خط میانی خود آماده نبردهای سرنوشت‌ساز می‌شوند. آمارهای فنی نشان می‌دهد میانگین گلزنی در دیدارهای خارج از خانه این فصل ۱۸ درصد افزایش یافته و بازی‌های برگشت غیرقابل‌پیش‌بینی‌تر از سال‌های گذشته دنبال می‌شود.',
-            url: 'https://www.varzesh3.com/',
-            source: 'ورزش۳',
+            title: 'Champions League tactical preview: how high-line defenses are reshaping European knockouts',
+            summary: 'Across Europe’s top clubs, aggressive offside traps and inverted full-backs have driven average goals per match to a five-year high, forcing managers to rethink transition speed and midfield pressing.',
+            url: 'https://www.theguardian.com/football',
+            source: 'The Guardian Football',
             category: 'sports',
             categoryLabel: 'ورزشی',
-            ...mkTime(140),
-            readTime: '۳ دقیقه',
-            relatedSourcesCount: 1,
+            subCategory: null,
+            isBarca: false,
+            lang: 'en',
+            ...mkTime(110),
+            readTime: '۴ دقیقه',
+            relatedSourcesCount: 2,
             isBreaking: false,
-            tags: ['لیگ قهرمانان', 'فوتبال'],
+            tags: ['Champions League', 'Football'],
             image: buildEditorialCover('sports', 7),
           },
           {
             id: 'demo-world-08',
-            title: 'شتاب بی‌سابقه نصب نیروگاه‌های خورشیدی و بادی در شبکه برق اروپا و شرق آسیا',
-            summary: 'آژانس بین‌المللی انرژی در تازه‌ترین بولتن فصلی خود اعلام کرد ظرفیت انرژی‌های تجدیدپذیر اضافه‌شده در نیمه نخست سال، رکورد تاریخی جدیدی ثبت کرده است. کاهش هزینه پنل‌های نسل جدید و توسعه سامانه‌های ذخیره‌سازی شبکه باعث شده سهم برق پاک در ساعات اوج مصرف به بالاترین میزان خود برسد.',
-            url: 'https://www.isna.ir/',
-            source: 'ایسنا',
+            title: 'رشد رکوردشکن ظرفیت نیروگاه‌های خورشیدی و سامانه‌های ذخیره انرژی در اروپا و آسیا',
+            summary: 'تازه‌ترین گزارش آژانس بین‌المللی انرژی نشان می‌دهد کاهش هزینه پنل‌های نسل جدید و گسترش باتری‌های شبکه‌ای باعث شده سهم برق تجدیدپذیر در ساعات اوج مصرف به بالاترین سطح تاریخی برسد.',
+            url: 'https://www.bbc.com/persian',
+            source: 'بی‌بی‌سی فارسی',
             category: 'world',
             categoryLabel: 'جهان و دانش',
-            ...mkTime(185),
+            subCategory: null,
+            isBarca: false,
+            lang: 'fa',
+            ...mkTime(145),
             readTime: '۴ دقیقه',
-            relatedSourcesCount: 3,
-            isBreaking: true,
+            relatedSourcesCount: 2,
+            isBreaking: false,
             tags: ['انرژی', 'اقلیم', 'جهان'],
             image: buildEditorialCover('world', 8),
           },
         ];
       }
 
-      // --- Application State ---
+      // --- State ---
       const state = {
         articles: [],
         category: 'all', // all | tech | sports | economy | world | bookmarks
+        sportsSubFilter: 'all', // all | barcelona | other
         searchQuery: '',
         unreadOnly: false,
-        viewMode: storage.get('nabz_view_mode', 'bento'), // bento | compact
-        streamTab: 'newest', // newest | trending
+        viewMode: storage.get('nabz_view_mode', 'bento'),
+        streamTab: 'newest',
         readIds: new Set(storage.get('nabz_read_ids', [])),
         bookmarkIds: new Set(storage.get('nabz_bookmark_ids', [])),
         theme: storage.get('nabz_theme', 'light'),
         isLive: true,
         activeModalId: null,
-        meta: { sourcesOk: 10, sourcesTotal: 10, updatedTime: '--:--' },
+        modalShowingTranslation: false,
+        translationCache: new Map(), // articleId -> { title, summary }
+        meta: { sourcesOk: 22, sourcesTotal: 22, updatedTime: '--:--' },
       };
 
       const CATEGORIES = [
@@ -776,7 +818,6 @@
         { id: 'bookmarks', label: 'نشان‌شده‌ها', icon: '★' },
       ];
 
-      // --- DOM Elements ---
       const els = {
         tickerTrack: document.getElementById('ticker-track'),
         headerDate: document.getElementById('header-jalali-date'),
@@ -792,9 +833,10 @@
         themeToggle: document.getElementById('theme-toggle'),
         connectionPill: document.getElementById('connection-pill'),
         fallbackBanner: document.getElementById('fallback-banner'),
-        fallbackMessage: document.getElementById('fallback-message'),
         retryLiveBtn: document.getElementById('retry-live-btn'),
         categoryPills: document.getElementById('category-pills'),
+        sportsSubfilterBar: document.getElementById('sports-subfilter-bar'),
+        sportsSubfilterPills: document.getElementById('sports-subfilter-pills'),
         loadingSkeleton: document.getElementById('loading-skeleton'),
         articlesOutput: document.getElementById('articles-output'),
         streamNewestBtn: document.getElementById('stream-newest-btn'),
@@ -805,6 +847,7 @@
         modal: document.getElementById('article-modal'),
         modalPanel: document.getElementById('modal-panel'),
         modalCategoryPill: document.getElementById('modal-category-pill'),
+        modalBarcaBadge: document.getElementById('modal-barca-badge'),
         modalBreakingBadge: document.getElementById('modal-breaking-badge'),
         modalBookmarkTop: document.getElementById('modal-bookmark-top'),
         modalBookmarkFooter: document.getElementById('modal-bookmark-footer'),
@@ -815,6 +858,11 @@
         modalRelativeTime: document.getElementById('modal-relative-time'),
         modalReadTime: document.getElementById('modal-read-time'),
         modalSourcesCount: document.getElementById('modal-sources-count'),
+        modalTranslateBar: document.getElementById('modal-translate-bar'),
+        translateStatusLabel: document.getElementById('translate-status-label'),
+        modalTranslateBtn: document.getElementById('modal-translate-btn'),
+        modalGtranslateLink: document.getElementById('modal-gtranslate-link'),
+        modalGtranslatePageLink: document.getElementById('modal-gtranslate-page-link'),
         modalTitle: document.getElementById('modal-title'),
         modalSummary: document.getElementById('modal-summary'),
         modalTags: document.getElementById('modal-tags'),
@@ -823,7 +871,6 @@
         toast: document.getElementById('toast'),
       };
 
-      // --- Toast Helper ---
       let toastTimer = null;
       function showToast(msg) {
         clearTimeout(toastTimer);
@@ -833,10 +880,9 @@
         toastTimer = setTimeout(() => {
           els.toast.classList.add('opacity-0', 'translate-y-3');
           els.toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2300);
+        }, 2400);
       }
 
-      // --- Safe Copy Link ---
       async function copyText(url) {
         try {
           if (navigator.clipboard && window.isSecureContext) {
@@ -845,7 +891,7 @@
             return;
           }
         } catch {
-          // fallback below
+          // fallback
         }
         try {
           const ta = document.createElement('textarea');
@@ -862,13 +908,11 @@
         }
       }
 
-      // --- Theme Management ---
       function applyTheme() {
         document.documentElement.classList.toggle('dark', state.theme === 'dark');
         storage.set('nabz_theme', state.theme);
       }
 
-      // --- Header Date & Weekday Strip ---
       function renderHeaderDate() {
         const info = getCurrentTehranJalali();
         els.headerDate.textContent = info.pretty;
@@ -882,25 +926,6 @@
         }).join('');
       }
 
-      // --- Filter Pipeline ---
-      function getFilteredArticles() {
-        const q = state.searchQuery.trim().toLowerCase();
-        return state.articles.filter((a) => {
-          if (state.category === 'bookmarks') {
-            if (!state.bookmarkIds.has(a.id)) return false;
-          } else if (state.category !== 'all' && a.category !== state.category) {
-            return false;
-          }
-          if (state.unreadOnly && state.readIds.has(a.id)) return false;
-          if (q) {
-            const hay = `${a.title} ${a.summary} ${a.source} ${(a.tags || []).join(' ')}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
-      }
-
-      // --- Escape HTML for Safe Rendering ---
       function esc(str = '') {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -910,7 +935,34 @@
           .replace(/'/g, '&#39;');
       }
 
-      // --- Multi-Source Badge Markup ---
+      function isEnglishArticle(a) {
+        if (a.lang) return a.lang !== 'fa';
+        return !/[\u0600-\u06FF]{5,}/.test(a.title || '');
+      }
+
+      function getFilteredArticles() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.articles.filter((a) => {
+          if (state.category === 'bookmarks') {
+            if (!state.bookmarkIds.has(a.id)) return false;
+          } else if (state.category !== 'all' && a.category !== state.category) {
+            return false;
+          }
+
+          if (state.category === 'sports') {
+            if (state.sportsSubFilter === 'barcelona' && !a.isBarca) return false;
+            if (state.sportsSubFilter === 'other' && a.isBarca) return false;
+          }
+
+          if (state.unreadOnly && state.readIds.has(a.id)) return false;
+          if (q) {
+            const hay = `${a.title} ${a.summary} ${a.source} ${(a.tags || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
       function multiSourceBadge(count) {
         if (!count || count < 2) return '';
         return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FDE68A] text-[#1C1917] text-[11px] font-extrabold shadow-sm">
@@ -919,7 +971,17 @@
         </span>`;
       }
 
-      // --- Dual Timestamp Markup ---
+      function langAndBarcaBadges(a) {
+        let out = '';
+        if (a.isBarca) {
+          out += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold barca-pill shadow-sm">🔵🔴 بارسلونا</span>`;
+        }
+        if (isEnglishArticle(a)) {
+          out += `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#5B5BD6]/15 text-[#5B5BD6] dark:text-indigo-300 border border-[#5B5BD6]/25">EN • قابل ترجمه</span>`;
+        }
+        return out;
+      }
+
       function dualTimestampHtml(a) {
         const shortDate = jalaliShortFromFull(a.jalaliDate);
         return `<div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs text-stone-600 dark:text-slate-300">
@@ -929,7 +991,6 @@
         </div>`;
       }
 
-      // --- Action Buttons Markup (Bookmark + Copy) ---
       function quickActionsHtml(a) {
         const bookmarked = state.bookmarkIds.has(a.id);
         return `<div class="flex items-center gap-1.5 shrink-0">
@@ -963,7 +1024,6 @@
         </div>`;
       }
 
-      // --- Render Breaking Ticker ---
       function renderTicker() {
         const breaking = state.articles.filter((a) => a.isBreaking).slice(0, 8);
         const list = breaking.length ? breaking : state.articles.slice(0, 6);
@@ -975,24 +1035,22 @@
           .map(
             (a) => `<button type="button" data-action="open" data-id="${esc(a.id)}" class="inline-flex items-center gap-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition whitespace-nowrap">
               <span class="source-meta font-extrabold">${esc(a.source)}:</span>
-              <span>${esc(a.title)}</span>
+              <span dir="${isEnglishArticle(a) ? 'ltr' : 'rtl'}">${esc(a.title)}</span>
               <span class="num text-[11px] text-stone-500 dark:text-slate-400">(${esc(a.relativeTime)})</span>
             </button>`
           )
           .join('<span class="text-stone-400 dark:text-slate-600">◆</span>');
 
-        // Duplicate once for seamless loop
         els.tickerTrack.innerHTML = `${chunk}<span class="text-stone-400 dark:text-slate-600">◆</span>${chunk}`;
       }
 
-      // --- Render Category Pills ---
       function renderCategoryPills() {
         const bmCount = state.bookmarkIds.size;
         els.categoryPills.innerHTML = CATEGORIES.map((cat) => {
           const active = state.category === cat.id;
           const badge =
             cat.id === 'bookmarks'
-              ? `<span class="num px-1.5 py-0.2 rounded-full text-[11px] ${
+              ? `<span class="num px-1.5 rounded-full text-[11px] ${
                   active
                     ? 'bg-[#FDE68A] text-[#1C1917]'
                     : 'bg-stone-900/10 dark:bg-white/10 text-stone-700 dark:text-slate-200'
@@ -1012,9 +1070,44 @@
             ${badge}
           </button>`;
         }).join('');
+
+        // Render Sports Sub-filter bar (All Sports | FC Barcelona | Other Football/Sports)
+        if (state.category === 'sports') {
+          const sportsAll = state.articles.filter((a) => a.category === 'sports');
+          const barcaCount = sportsAll.filter((a) => a.isBarca).length;
+          const otherCount = sportsAll.length - barcaCount;
+          const subTabs = [
+            { id: 'all', label: 'همه اخبار ورزشی', icon: '⚽', count: sportsAll.length },
+            { id: 'barcelona', label: 'اختصاصی بارسلونا', icon: '🔵🔴', count: barcaCount, isBarca: true },
+            { id: 'other', label: 'سایر فوتبال و ورزش', icon: '🏟️', count: otherCount },
+          ];
+          els.sportsSubfilterBar.classList.remove('hidden');
+          els.sportsSubfilterPills.innerHTML = subTabs
+            .map((t) => {
+              const active = state.sportsSubFilter === t.id;
+              const activeCls = t.isBarca
+                ? 'barca-pill shadow-md'
+                : 'bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-sm';
+              return `<button
+                type="button"
+                data-sports-sub="${t.id}"
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition whitespace-nowrap ${
+                  active ? activeCls : 'text-stone-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10'
+                }"
+              >
+                <span>${t.icon}</span>
+                <span>${t.label}</span>
+                <span class="num px-1.5 rounded-full text-[11px] ${
+                  active ? 'bg-white/25 text-white' : 'bg-stone-900/10 dark:bg-white/10'
+                }">${toFa(t.count)}</span>
+              </button>`;
+            })
+            .join('');
+        } else {
+          els.sportsSubfilterBar.classList.add('hidden');
+        }
       }
 
-      // --- Render Controls State ---
       function renderControlStates() {
         const unreadCount = state.articles.filter((a) => !state.readIds.has(a.id)).length;
         els.unreadCounter.textContent = toFa(unreadCount);
@@ -1043,7 +1136,6 @@
         els.searchClear.classList.toggle('hidden', !state.searchQuery);
       }
 
-      // --- Render Main Feed (Editorial Bento vs Compact List) ---
       function renderMainFeed() {
         const list = getFilteredArticles();
         els.loadingSkeleton.classList.add('hidden');
@@ -1070,14 +1162,16 @@
             ${list
               .map((a) => {
                 const readCls = state.readIds.has(a.id) ? 'article-read' : '';
+                const isEn = isEnglishArticle(a);
                 return `<article class="p-4 sm:px-5 hover:bg-white/45 dark:hover:bg-white/5 transition flex items-start justify-between gap-3 ${readCls}">
                   <div class="flex-1 min-w-0 cursor-pointer" data-action="open" data-id="${esc(a.id)}">
                     <div class="flex flex-wrap items-center gap-2 mb-1.5">
                       <span class="source-meta text-xs font-extrabold">${esc(a.source)}</span>
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-900/5 dark:bg-white/10 text-stone-700 dark:text-slate-300">${esc(a.categoryLabel)}</span>
+                      ${langAndBarcaBadges(a)}
                       ${multiSourceBadge(a.relatedSourcesCount)}
                     </div>
-                    <h3 class="text-sm sm:text-base font-extrabold leading-snug mb-1.5 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(a.title)}</h3>
+                    <h3 dir="${isEn ? 'ltr' : 'rtl'}" class="${isEn ? 'text-left' : 'text-right'} text-sm sm:text-base font-extrabold leading-snug mb-1.5 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(a.title)}</h3>
                     ${dualTimestampHtml(a)}
                   </div>
                   ${quickActionsHtml(a)}
@@ -1088,24 +1182,24 @@
           return;
         }
 
-        // Editorial Bento Mode: Hero (col-span-7) + Spotlight (col-span-5) + Balanced Cards below
         const hero = list[0];
         const spotlight = list[1];
         const rest = list.slice(2);
 
-        const heroCover = hero.image || buildEditorialCover(hero.category, 11);
+        const heroCover = hero.image || buildEditorialCover(hero.category, 11, hero.isBarca);
         const heroRead = state.readIds.has(hero.id) ? 'article-read' : '';
+        const heroEn = isEnglishArticle(hero);
 
         let html = `<div class="grid grid-cols-1 md:grid-cols-12 gap-5">`;
 
         // Wide Hero Card
         html += `<article class="${spotlight ? 'md:col-span-7' : 'md:col-span-12'} glass-card rounded-3xl overflow-hidden flex flex-col ${heroRead}">
           <div class="relative h-56 sm:h-64 overflow-hidden cursor-pointer group" data-action="open" data-id="${esc(hero.id)}">
-            <img src="${esc(heroCover)}" alt="${esc(hero.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.src='${buildEditorialCover(hero.category, 21)}'" />
+            <img src="${esc(heroCover)}" alt="${esc(hero.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.src='${buildEditorialCover(hero.category, 21, hero.isBarca)}'" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
-            <!-- Floating Glass Tags on Corners -->
             <div class="absolute top-3.5 right-3.5 flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-black/45 text-white backdrop-blur-md border border-white/20">${esc(hero.categoryLabel)}</span>
+              ${hero.isBarca ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold barca-pill shadow-sm">🔵🔴 بارسلونا</span>' : ''}
               ${hero.isBreaking ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#FDE68A] text-[#1C1917] shadow-sm">⚡ خبر داغ</span>' : ''}
             </div>
             <div class="absolute bottom-3.5 right-3.5 left-3.5 flex items-center justify-between gap-2">
@@ -1115,16 +1209,19 @@
           </div>
           <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
             <div class="cursor-pointer" data-action="open" data-id="${esc(hero.id)}">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="source-meta text-xs font-extrabold">${esc(hero.source)}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="source-meta text-xs font-extrabold">${esc(hero.source)}</span>
+                  ${heroEn ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#5B5BD6]/15 text-[#5B5BD6] dark:text-indigo-300">EN • قابل ترجمه</span>' : ''}
+                </div>
                 ${dualTimestampHtml(hero)}
               </div>
-              <h2 class="text-lg sm:text-xl font-black leading-snug mb-2.5 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(hero.title)}</h2>
-              <p class="text-sm leading-7 text-stone-600 dark:text-slate-300 line-clamp-3">${esc(hero.summary)}</p>
+              <h2 dir="${heroEn ? 'ltr' : 'rtl'}" class="${heroEn ? 'text-left' : 'text-right'} text-lg sm:text-xl font-black leading-snug mb-2.5 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(hero.title)}</h2>
+              <p dir="${heroEn ? 'ltr' : 'rtl'}" class="${heroEn ? 'text-left' : 'text-right'} text-sm leading-7 text-stone-600 dark:text-slate-300 line-clamp-3">${esc(hero.summary)}</p>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-stone-300/40 dark:border-white/10">
               <button type="button" data-action="open" data-id="${esc(hero.id)}" class="text-xs font-extrabold text-[#1C1917] dark:text-white hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">
-                مطالعه خلاصه کامل ←
+                ${heroEn ? 'مطالعه و ترجمه فارسی ←' : 'مطالعه خلاصه کامل ←'}
               </button>
               ${quickActionsHtml(hero)}
             </div>
@@ -1133,14 +1230,16 @@
 
         // Tall Spotlight Card
         if (spotlight) {
-          const spotCover = spotlight.image || buildEditorialCover(spotlight.category, 15);
+          const spotCover = spotlight.image || buildEditorialCover(spotlight.category, 15, spotlight.isBarca);
           const spotRead = state.readIds.has(spotlight.id) ? 'article-read' : '';
+          const spotEn = isEnglishArticle(spotlight);
           html += `<article class="md:col-span-5 glass-card rounded-3xl overflow-hidden flex flex-col ${spotRead}">
             <div class="relative h-44 overflow-hidden cursor-pointer group" data-action="open" data-id="${esc(spotlight.id)}">
-              <img src="${esc(spotCover)}" alt="${esc(spotlight.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.src='${buildEditorialCover(spotlight.category, 25)}'" />
+              <img src="${esc(spotCover)}" alt="${esc(spotlight.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.src='${buildEditorialCover(spotlight.category, 25, spotlight.isBarca)}'" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-              <div class="absolute top-3 right-3">
+              <div class="absolute top-3 right-3 flex items-center gap-1.5">
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-black/45 text-white backdrop-blur-md border border-white/20">${esc(spotlight.categoryLabel)}</span>
+                ${spotlight.isBarca ? '<span class="px-2 py-1 rounded-full text-[10px] font-extrabold barca-pill">🔵🔴 بارسا</span>' : ''}
               </div>
               <div class="absolute bottom-3 right-3">
                 ${multiSourceBadge(spotlight.relatedSourcesCount)}
@@ -1148,9 +1247,12 @@
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between gap-4">
               <div class="cursor-pointer" data-action="open" data-id="${esc(spotlight.id)}">
-                <span class="source-meta text-xs font-extrabold block mb-1.5">${esc(spotlight.source)}</span>
-                <h3 class="text-base sm:text-lg font-black leading-snug mb-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(spotlight.title)}</h3>
-                <p class="text-xs sm:text-sm leading-7 text-stone-600 dark:text-slate-300 line-clamp-3">${esc(spotlight.summary)}</p>
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="source-meta text-xs font-extrabold">${esc(spotlight.source)}</span>
+                  ${spotEn ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#5B5BD6]/15 text-[#5B5BD6] dark:text-indigo-300">EN</span>' : ''}
+                </div>
+                <h3 dir="${spotEn ? 'ltr' : 'rtl'}" class="${spotEn ? 'text-left' : 'text-right'} text-base sm:text-lg font-black leading-snug mb-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(spotlight.title)}</h3>
+                <p dir="${spotEn ? 'ltr' : 'rtl'}" class="${spotEn ? 'text-left' : 'text-right'} text-xs sm:text-sm leading-7 text-stone-600 dark:text-slate-300 line-clamp-3">${esc(spotlight.summary)}</p>
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-300/40 dark:border-white/10">
                 ${dualTimestampHtml(spotlight)}
@@ -1162,26 +1264,25 @@
 
         html += `</div>`;
 
-        // Balanced Horizontal Cards Below
         if (rest.length) {
           html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">`;
           html += rest
             .map((a, idx) => {
               const readCls = state.readIds.has(a.id) ? 'article-read' : '';
-              const thumb = a.image || buildEditorialCover(a.category, 30 + idx);
+              const thumb = a.image || buildEditorialCover(a.category, 30 + idx, a.isBarca);
+              const isEn = isEnglishArticle(a);
               return `<article class="glass-card rounded-3xl p-4 flex flex-col justify-between gap-3 ${readCls}">
                 <div class="flex gap-3.5 cursor-pointer" data-action="open" data-id="${esc(a.id)}">
                   <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 border border-stone-300/40 dark:border-white/10">
-                    <img src="${esc(thumb)}" alt="${esc(a.title)}" class="w-full h-full object-cover" loading="lazy" onerror="this.src='${buildEditorialCover(a.category, 40 + idx)}'" />
+                    <img src="${esc(thumb)}" alt="${esc(a.title)}" class="w-full h-full object-cover" loading="lazy" onerror="this.src='${buildEditorialCover(a.category, 40 + idx, a.isBarca)}'" />
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                       <span class="source-meta text-[11px] font-extrabold">${esc(a.source)}</span>
-                      <span class="text-stone-400">•</span>
-                      <span class="text-[11px] font-bold text-stone-500 dark:text-slate-400">${esc(a.categoryLabel)}</span>
+                      ${langAndBarcaBadges(a)}
                     </div>
-                    <h3 class="text-sm sm:text-[15px] font-extrabold leading-snug line-clamp-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(a.title)}</h3>
-                    <p class="text-xs leading-6 text-stone-600 dark:text-slate-300 line-clamp-2 mt-1">${esc(a.summary)}</p>
+                    <h3 dir="${isEn ? 'ltr' : 'rtl'}" class="${isEn ? 'text-left' : 'text-right'} text-sm sm:text-[15px] font-extrabold leading-snug line-clamp-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(a.title)}</h3>
+                    <p dir="${isEn ? 'ltr' : 'rtl'}" class="${isEn ? 'text-left' : 'text-right'} text-xs leading-6 text-stone-600 dark:text-slate-300 line-clamp-2 mt-1">${esc(a.summary)}</p>
                   </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-stone-300/35 dark:border-white/10">
@@ -1200,7 +1301,6 @@
         els.articlesOutput.innerHTML = html;
       }
 
-      // --- Render Live Stream Sidebar ---
       function renderLiveStream() {
         const isNewest = state.streamTab === 'newest';
         els.streamNewestBtn.className = `px-3 py-1 rounded-full font-bold transition ${
@@ -1221,6 +1321,7 @@
         els.liveStreamList.innerHTML = sorted
           .map((a, idx) => {
             const readCls = state.readIds.has(a.id) ? 'opacity-60' : '';
+            const isEn = isEnglishArticle(a);
             return `<button type="button" data-action="open" data-id="${esc(a.id)}" class="w-full text-right py-3 first:pt-1 last:pb-1 group flex items-start gap-3 hover:opacity-100 transition ${readCls}">
               <span class="num w-6 h-6 rounded-full bg-stone-900/5 dark:bg-white/10 text-stone-700 dark:text-slate-200 text-xs flex items-center justify-center shrink-0 mt-0.5">${toFa(idx + 1)}</span>
               <div class="flex-1 min-w-0">
@@ -1228,15 +1329,17 @@
                   <span class="source-meta text-[11px] font-extrabold truncate">${esc(a.source)}</span>
                   <span class="num text-[11px] text-stone-500 dark:text-slate-400 shrink-0">${esc(a.relativeTime)}</span>
                 </div>
-                <p class="text-xs sm:text-[13px] font-bold leading-6 text-stone-800 dark:text-slate-100 group-hover:text-[#5B5BD6] dark:group-hover:text-indigo-300 transition line-clamp-2">${esc(a.title)}</p>
-                ${a.relatedSourcesCount >= 2 ? `<div class="mt-1.5">${multiSourceBadge(a.relatedSourcesCount)}</div>` : ''}
+                <p dir="${isEn ? 'ltr' : 'rtl'}" class="${isEn ? 'text-left' : 'text-right'} text-xs sm:text-[13px] font-bold leading-6 text-stone-800 dark:text-slate-100 group-hover:text-[#5B5BD6] dark:group-hover:text-indigo-300 transition line-clamp-2">${esc(a.title)}</p>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  ${a.isBarca ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold barca-pill">🔵🔴 بارسا</span>' : ''}
+                  ${a.relatedSourcesCount >= 2 ? multiSourceBadge(a.relatedSourcesCount) : ''}
+                </div>
               </div>
             </button>`;
           })
           .join('');
       }
 
-      // --- Modal Bookmark Button Sync ---
       function syncModalBookmarkButtons(articleId) {
         const bookmarked = state.bookmarkIds.has(articleId);
         const label = bookmarked ? 'نشان‌شده ★' : 'افزودن به نشان‌شده‌ها';
@@ -1250,14 +1353,95 @@
         els.modalBookmarkFooter.textContent = label;
       }
 
-      // --- Open / Close Article Reader Modal ---
+      function applyModalTextContent(article, useTranslation) {
+        const translated = state.translationCache.get(article.id);
+        const showFa = useTranslation && translated;
+        const isEn = !showFa && isEnglishArticle(article);
+
+        els.modalTitle.textContent = showFa ? translated.title : article.title;
+        els.modalSummary.textContent = showFa ? translated.summary : article.summary;
+
+        els.modalTitle.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+        els.modalSummary.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+        els.modalTitle.classList.toggle('text-left', isEn);
+        els.modalTitle.classList.toggle('text-right', !isEn);
+        els.modalSummary.classList.toggle('text-left', isEn);
+        els.modalSummary.classList.toggle('text-right', !isEn);
+
+        if (showFa) {
+          els.translateStatusLabel.textContent = 'ترجمه فارسی فعال است';
+          els.modalTranslateBtn.textContent = 'نمایش متن اصلی انگلیسی';
+        } else {
+          els.translateStatusLabel.textContent = 'این خبر از مرجع بین‌المللی به زبان انگلیسی است';
+          els.modalTranslateBtn.textContent = '✨ ترجمه آنی به فارسی';
+        }
+      }
+
+      async function handleModalTranslate() {
+        const article = state.articles.find((a) => a.id === state.activeModalId);
+        if (!article) return;
+
+        // Toggle back to English if already showing translation
+        if (state.modalShowingTranslation) {
+          state.modalShowingTranslation = false;
+          applyModalTextContent(article, false);
+          return;
+        }
+
+        // Instant hit from memory cache
+        if (state.translationCache.has(article.id)) {
+          state.modalShowingTranslation = true;
+          applyModalTextContent(article, true);
+          return;
+        }
+
+        // Check offline preview translations first when not live
+        if (!state.isLive && DEMO_TRANSLATIONS[article.id]) {
+          state.translationCache.set(article.id, DEMO_TRANSLATIONS[article.id]);
+          state.modalShowingTranslation = true;
+          applyModalTextContent(article, true);
+          showToast('متن خبر به فارسی ترجمه شد');
+          return;
+        }
+
+        // Live Serverless Translation via /api/translate
+        els.modalTranslateBtn.disabled = true;
+        els.modalTranslateBtn.textContent = 'در حال ترجمه به فارسی...';
+
+        try {
+          const res = await fetch('/api/translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: article.title, summary: article.summary }),
+          });
+          if (!res.ok) throw new Error('Translate API failed');
+          const data = await res.json();
+          if (data && data.ok && (data.title || data.summary)) {
+            state.translationCache.set(article.id, {
+              title: data.title || article.title,
+              summary: data.summary || article.summary,
+            });
+            state.modalShowingTranslation = true;
+            applyModalTextContent(article, true);
+            showToast('ترجمه فارسی آماده شد');
+          } else {
+            throw new Error('Empty translation');
+          }
+        } catch {
+          showToast('سرویس ترجمه آنی در دسترس نیست؛ از دکمه Google Translate استفاده کنید');
+          els.modalTranslateBtn.textContent = '✨ ترجمه آنی به فارسی';
+        } finally {
+          els.modalTranslateBtn.disabled = false;
+        }
+      }
+
       function openModal(articleId) {
         const article = state.articles.find((a) => a.id === articleId);
         if (!article) return;
 
         state.activeModalId = article.id;
+        state.modalShowingTranslation = false;
 
-        // Mark as read automatically
         if (!state.readIds.has(article.id)) {
           state.readIds.add(article.id);
           storage.set('nabz_read_ids', Array.from(state.readIds));
@@ -1266,8 +1450,9 @@
           renderLiveStream();
         }
 
-        // Populate Modal Content
         els.modalCategoryPill.textContent = article.categoryLabel;
+        els.modalBarcaBadge.classList.toggle('hidden', !article.isBarca);
+
         if (article.isBreaking) {
           els.modalBreakingBadge.textContent = '⚡ خبر فوری';
           els.modalBreakingBadge.classList.remove('hidden');
@@ -1275,9 +1460,9 @@
           els.modalBreakingBadge.classList.add('hidden');
         }
 
-        const coverUrl = article.image || buildEditorialCover(article.category, 99);
+        const coverUrl = article.image || buildEditorialCover(article.category, 99, article.isBarca);
         els.modalMediaWrap.innerHTML = `
-          <img src="${esc(coverUrl)}" alt="${esc(article.title)}" class="w-full h-full object-cover" onerror="this.src='${buildEditorialCover(article.category, 88)}'" />
+          <img src="${esc(coverUrl)}" alt="${esc(article.title)}" class="w-full h-full object-cover" onerror="this.src='${buildEditorialCover(article.category, 88, article.isBarca)}'" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
         `;
 
@@ -1293,8 +1478,25 @@
           els.modalSourcesCount.classList.add('hidden');
         }
 
-        els.modalTitle.textContent = article.title;
-        els.modalSummary.textContent = article.summary;
+        // Translation Bar visibility for English/foreign articles
+        const isEn = isEnglishArticle(article);
+        if (isEn) {
+          els.modalTranslateBar.classList.remove('hidden');
+          els.modalTranslateBar.classList.add('flex');
+          const combinedText = `${article.title}\n\n${article.summary}`;
+          els.modalGtranslateLink.href = `https://translate.google.com/?sl=auto&tl=fa&text=${encodeURIComponent(combinedText)}&op=translate`;
+          els.modalGtranslatePageLink.href = `https://translate.google.com/translate?sl=auto&tl=fa&u=${encodeURIComponent(article.url)}`;
+          els.modalGtranslatePageLink.classList.remove('hidden');
+          els.modalGtranslatePageLink.classList.add('inline-flex');
+        } else {
+          els.modalTranslateBar.classList.add('hidden');
+          els.modalTranslateBar.classList.remove('flex');
+          els.modalGtranslatePageLink.classList.add('hidden');
+          els.modalGtranslatePageLink.classList.remove('inline-flex');
+        }
+
+        applyModalTextContent(article, false);
+
         els.modalTags.innerHTML = (article.tags || [])
           .map((tag) => `<span class="px-3 py-1 rounded-full text-xs font-bold bg-stone-900/5 dark:bg-white/10 text-stone-700 dark:text-slate-300">#${esc(tag)}</span>`)
           .join('');
@@ -1302,7 +1504,6 @@
         els.modalExternalLink.href = article.url;
         syncModalBookmarkButtons(article.id);
 
-        // Animate Open
         els.modal.classList.remove('hidden');
         els.modal.classList.add('flex');
         document.body.style.overflow = 'hidden';
@@ -1326,10 +1527,10 @@
           els.modal.classList.remove('flex');
           document.body.style.overflow = '';
           state.activeModalId = null;
+          state.modalShowingTranslation = false;
         }, 280);
       }
 
-      // --- Toggle Bookmark ---
       function toggleBookmark(articleId) {
         if (state.bookmarkIds.has(articleId)) {
           state.bookmarkIds.delete(articleId);
@@ -1346,7 +1547,6 @@
         }
       }
 
-      // --- Render All ---
       function renderAll() {
         renderControlStates();
         renderCategoryPills();
@@ -1355,11 +1555,8 @@
         renderLiveStream();
       }
 
-      // --- Fetch News from /api/news with Resilient Fallback ---
       async function loadNews(isManual = false) {
-        if (isManual) {
-          els.refreshIcon.classList.add('animate-spin');
-        }
+        if (isManual) els.refreshIcon.classList.add('animate-spin');
 
         const canFetchRelative = window.location.protocol === 'http:' || window.location.protocol === 'https:';
         let loadedLive = false;
@@ -1374,14 +1571,14 @@
                 state.isLive = true;
                 state.meta = {
                   sourcesOk: data.meta?.sourcesOk ?? 0,
-                  sourcesTotal: data.meta?.sourcesTotal ?? 10,
+                  sourcesTotal: data.meta?.sourcesTotal ?? 22,
                   updatedTime: data.updatedTime || getCurrentTehranJalali().time,
                 };
                 loadedLive = true;
               }
             }
           } catch {
-            // Fall through gracefully to fallback layer
+            // fall through cleanly
           }
         }
 
@@ -1389,13 +1586,12 @@
           state.articles = createFallbackArticles();
           state.isLive = false;
           state.meta = {
-            sourcesOk: 6,
-            sourcesTotal: 10,
+            sourcesOk: 8,
+            sourcesTotal: 22,
             updatedTime: getCurrentTehranJalali().time,
           };
         }
 
-        // Update Connection UI
         if (state.isLive) {
           els.fallbackBanner.classList.add('hidden');
           els.connectionPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25';
@@ -1474,14 +1670,23 @@
         const btn = e.target.closest('button[data-category]');
         if (!btn) return;
         state.category = btn.dataset.category;
+        if (state.category !== 'sports') state.sportsSubFilter = 'all';
         renderCategoryPills();
         renderMainFeed();
       });
 
-      // Delegated clicks for articles, ticker, sidebar, reset button
+      els.sportsSubfilterPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-sports-sub]');
+        if (!btn) return;
+        state.sportsSubFilter = btn.dataset.sportsSub;
+        renderCategoryPills();
+        renderMainFeed();
+      });
+
       document.addEventListener('click', (e) => {
         if (e.target.closest('#reset-filters-btn')) {
           state.category = 'all';
+          state.sportsSubFilter = 'all';
           state.searchQuery = '';
           state.unreadOnly = false;
           els.searchInput.value = '';
@@ -1506,7 +1711,6 @@
         }
       });
 
-      // Modal Events
       els.modalCloseBtn.addEventListener('click', closeModal);
       els.modal.addEventListener('click', (e) => {
         if (e.target === els.modal) closeModal();
@@ -1525,6 +1729,7 @@
         const art = state.articles.find((a) => a.id === state.activeModalId);
         if (art) copyText(art.url);
       });
+      els.modalTranslateBtn.addEventListener('click', handleModalTranslate);
 
       // --- Init ---
       applyTheme();

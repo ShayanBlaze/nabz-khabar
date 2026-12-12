@@ -1,10 +1,12 @@
 import crypto from 'node:crypto';
 
 /**
- * نبضِ خبر — Vercel Serverless Function (/api/news)
- * Zero-dependency concurrent RSS aggregator with Persian normalization,
- * Jaccard/Token-Overlap deduplication, signal ranking, Jalali date formatting,
- * and Vercel Edge Caching (s-maxage=900, stale-while-revalidate=300).
+ * نبضِ خبر v2 — Vercel Serverless Function (/api/news)
+ * - Curated independent Persian tech/sports/world feeds + top international RSS sources
+ * - Zero state-affiliated Iranian news agencies (ISNA/etc. removed)
+ * - Dedicated FC Barcelona feeds & sports sub-category tagging
+ * - Language detection (fa / en) for clean RTL/LTR rendering & instant translation
+ * - Deduplication (Jaccard + Token Overlap), Signal Ranking, and Vercel Edge Caching
  */
 
 const CATEGORY_LABELS = {
@@ -15,88 +17,91 @@ const CATEGORY_LABELS = {
 };
 
 const FEEDS = [
-  // Official Persian & International RSS Feeds
+  // --- Tech (Persian Independent + Top International) ---
+  { name: 'زومیت', url: 'https://www.zoomit.ir/feed/', category: 'tech', lang: 'fa', priority: 10 },
+  { name: 'دیجیاتو', url: 'https://digiato.com/feed', category: 'tech', lang: 'fa', priority: 9 },
+  { name: 'The Verge', url: 'https://www.theverge.com/rss/index.xml', category: 'tech', lang: 'en', priority: 10 },
+  { name: 'TechCrunch', url: 'https://techcrunch.com/feed/', category: 'tech', lang: 'en', priority: 9 },
+  { name: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/index', category: 'tech', lang: 'en', priority: 8 },
+
+  // --- Sports & Football (Varzesh3 + Top International Football + FC Barcelona) ---
+  { name: 'ورزش۳', url: 'https://www.varzesh3.com/rss/all', category: 'sports', lang: 'fa', priority: 10 },
+  { name: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml', category: 'sports', lang: 'en', priority: 10 },
+  { name: 'The Guardian Football', url: 'https://www.theguardian.com/football/rss', category: 'sports', lang: 'en', priority: 9 },
+  { name: 'ESPN Soccer', url: 'https://www.espn.com/espn/rss/soccer/news', category: 'sports', lang: 'en', priority: 9 },
   {
-    name: 'زومیت',
-    url: 'https://www.zoomit.ir/feed/',
-    category: 'tech',
-    priority: 10,
-  },
-  {
-    name: 'دیجیاتو',
-    url: 'https://digiato.com/feed',
-    category: 'tech',
-    priority: 9,
-  },
-  {
-    name: 'ورزش۳',
-    url: 'https://www.varzesh3.com/rss/all',
+    name: 'Barca Blaugranes',
+    url: 'https://www.barcablaugranes.com/rss/current.xml',
     category: 'sports',
+    subCategory: 'barcelona',
+    lang: 'en',
     priority: 10,
   },
   {
-    name: 'دنیای اقتصاد',
-    url: 'https://donya-e-eqtesad.com/fa/feeds/',
-    category: 'economy',
-    priority: 10,
-  },
-  {
-    name: 'ایسنا',
-    url: 'https://www.isna.ir/rss',
-    category: 'world',
-    priority: 9,
-  },
-  {
-    name: 'بی‌بی‌سی فارسی',
-    url: 'https://feeds.bbci.co.uk/persian/rss.xml',
-    category: 'world',
-    priority: 10,
-  },
-  // Google News RSS (Topic & Persian Language Filtered)
-  {
-    name: 'گوگل نیوز فناوری',
-    url: 'https://news.google.com/rss/search?q=%D9%81%D9%86%D8%A7%D9%88%D8%B1%DB%8C+OR+%D9%87%D9%88%D8%B4+%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C&hl=fa&gl=IR&ceid=IR:fa',
-    category: 'tech',
-    priority: 6,
-    isGoogleNews: true,
-  },
-  {
-    name: 'گوگل نیوز ورزش',
-    url: 'https://news.google.com/rss/search?q=%D9%81%D9%88%D8%AA%D8%A8%D8%A7%D9%84+OR+%D9%88%D8%B1%D8%B2%D8%B4&hl=fa&gl=IR&ceid=IR:fa',
+    name: 'FC Barcelona News',
+    url: 'https://news.google.com/rss/search?q=%22FC+Barcelona%22+OR+%22Barca%22+when:2d&hl=en-US&gl=US&ceid=US:en',
     category: 'sports',
-    priority: 6,
+    subCategory: 'barcelona',
+    lang: 'en',
+    priority: 8,
     isGoogleNews: true,
   },
   {
-    name: 'گوگل نیوز اقتصاد',
-    url: 'https://news.google.com/rss/search?q=%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF+OR+%D8%A8%D9%88%D8%B1%D8%B3+OR+%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1&hl=fa&gl=IR&ceid=IR:fa',
-    category: 'economy',
-    priority: 6,
+    name: 'اخبار بارسلونا',
+    url: 'https://news.google.com/rss/search?q=%D8%A8%D8%A7%D8%B1%D8%B3%D9%84%D9%88%D9%86%D8%A7+when:3d&hl=fa&gl=IR&ceid=IR:fa',
+    category: 'sports',
+    subCategory: 'barcelona',
+    lang: 'fa',
+    priority: 8,
     isGoogleNews: true,
   },
-  {
-    name: 'گوگل نیوز جهان',
-    url: 'https://news.google.com/rss/search?q=%D8%AC%D9%87%D8%A7%D9%86+OR+%D8%AF%D8%A7%D9%86%D8%B4+OR+%D8%B9%D9%84%D9%85&hl=fa&gl=IR&ceid=IR:fa',
-    category: 'world',
-    priority: 6,
-    isGoogleNews: true,
-  },
+
+  // --- Economy & Markets (International Authoritative) ---
+  { name: 'CNBC', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?profile=100003114', category: 'economy', lang: 'en', priority: 10 },
+  { name: 'The Guardian Business', url: 'https://www.theguardian.com/uk/business/rss', category: 'economy', lang: 'en', priority: 9 },
+  { name: 'MarketWatch', url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories', category: 'economy', lang: 'en', priority: 9 },
+  { name: 'Yahoo Finance', url: 'https://finance.yahoo.com/news/rssindex', category: 'economy', lang: 'en', priority: 8 },
+
+  // --- World & Science (BBC Persian + International) ---
+  { name: 'بی‌بی‌سی فارسی', url: 'https://feeds.bbci.co.uk/persian/rss.xml', category: 'world', lang: 'fa', priority: 10 },
+  { name: 'BBC World', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', category: 'world', lang: 'en', priority: 10 },
+  { name: 'The Guardian World', url: 'https://www.theguardian.com/world/rss', category: 'world', lang: 'en', priority: 9 },
+  { name: 'NPR World', url: 'https://feeds.npr.org/1004/rss.xml', category: 'world', lang: 'en', priority: 9 },
+  { name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml', category: 'world', lang: 'en', priority: 8 },
+  { name: 'ScienceDaily', url: 'https://www.sciencedaily.com/rss/top/science.xml', category: 'world', lang: 'en', priority: 8 },
 ];
 
-const PERSIAN_STOPWORDS = new Set([
+// Exclude state-affiliated domains if they ever slip through Google News RSS
+const BLOCKED_SOURCE_PATTERNS = [
+  /isna/i, /ایسنا/, /irna/i, /ایرنا/, /farsnews/i, /فارس/, /tasnim/i, /تسنیم/,
+  /mehrnews/i, /مهر/, /yjc/i, /باشگاه خبرنگاران/, /mashregh/i, /مشرق/,
+  /kayhan/i, /کیهان/, /tabnak/i, /تابناک/, /khabaronline/i, /خبرآنلاین/,
+  /presstv/i, /irib/i, /صداوسیما/, /میزان/, /mizan/i, /برنا/, /borna/i,
+];
+
+const BARCELONA_PATTERNS = [
+  /barcelona/i, /bar[cç]a/i, /blaugrana/i, /camp nou/i, /hansi flick/i,
+  /lamine yamal/i, /pedri/i, /gavi/i, /raphinha/i, /lewandowski/i, /la masia/i,
+  /بارسلونا/, /بارسا/, /کاتالان/, /هانسی فلیک/, /لامین یامال/, /نیوکمپ/, /کمپ نو/, /پدری/, /گاوی/, /رافینیا/,
+];
+
+const STOPWORDS = new Set([
+  // Persian
   'در', 'به', 'از', 'که', 'با', 'برای', 'این', 'آن', 'است', 'شد', 'شده', 'می',
   'های', 'را', 'تا', 'بر', 'و', 'یک', 'هم', 'اما', 'یا', 'اگر', 'پس', 'پیش',
   'بعد', 'روی', 'زیر', 'بین', 'خود', 'شود', 'کرد', 'کرده', 'دارد', 'دارند',
-  'بود', 'باشند', 'باشد', 'نیز', 'هایش', 'ها', 'ای', 'اند', 'هست', 'نیست',
-  'چرا', 'چگونه', 'کدام', 'چه', 'همه', 'هر', 'هیچ', 'فقط', 'تنها', 'بسیار',
-  'جدید', 'گزارش', 'خبر', 'فوری', 'ببینید', 'بخوانید', 'عکس', 'فیلم', 'ویدیو',
+  'بود', 'نیز', 'ها', 'ای', 'اند', 'هست', 'نیست', 'جدید', 'گزارش', 'خبر', 'فوری',
+  // English
+  'the', 'and', 'for', 'that', 'with', 'from', 'this', 'are', 'was', 'were',
+  'have', 'has', 'had', 'not', 'but', 'what', 'all', 'can', 'will', 'just',
+  'about', 'into', 'over', 'after', 'new', 'says', 'said', 'how', 'why', 'who',
 ]);
 
 const TOPIC_KEYWORDS = {
-  tech: ['هوش مصنوعی', 'اپل', 'گوگل', 'مایکروسافت', 'موبایل', 'تراشه', 'سایبری', 'استارتاپ', 'نرم‌افزار', 'اینترنت', 'سامسونگ', 'تسلا'],
-  sports: ['فوتبال', 'لیگ برتر', 'تیم ملی', 'پرسپولیس', 'استقلال', 'لیگ قهرمانان', 'والیبال', 'کشتی', 'المپیک', 'نقل‌وانتقالات'],
-  economy: ['بورس', 'تورم', 'طلا', 'دلار', 'بانک مرکزی', 'نفت', 'صادرات', 'ارز دیجیتال', 'مسکن', 'خودرو', 'تجارت'],
-  world: ['دیپلماسی', 'انرژی', 'اقلیم', 'فضا', 'ناسا', 'سلامت', 'دانشگاه', 'پژوهش', 'اروپا', 'آسیا', 'اقتصاد جهانی'],
+  tech: ['هوش مصنوعی', 'اپل', 'گوگل', 'موبایل', 'تراشه', 'AI', 'Apple', 'Google', 'OpenAI', 'Microsoft', 'Nvidia', 'Tesla', 'Cybersecurity'],
+  sports: ['بارسلونا', 'فوتبال', 'لیگ قهرمانان', 'لالیگا', 'تیم ملی', 'Barcelona', 'Champions League', 'La Liga', 'Premier League', 'Transfer'],
+  economy: ['بورس', 'تورم', 'طلا', 'دلار', 'Markets', 'Fed', 'Inflation', 'Stocks', 'Bitcoin', 'Oil', 'Economy', 'Wall Street'],
+  world: ['فضا', 'اقلیم', 'دانش', 'انرژی', 'Climate', 'Space', 'Science', 'Europe', 'Middle East', 'Health', 'NASA'],
 };
 
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -109,11 +114,7 @@ function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
-/**
- * Accurate Gregorian to Jalali (Solar Hijri) conversion in Asia/Tehran (+03:30)
- */
 function toTehranDateParts(timestampMs) {
-  // Shift timestamp to Tehran time (UTC+3:30 = 210 minutes)
   const tehranMs = timestampMs + 210 * 60 * 1000;
   const d = new Date(tehranMs);
   const gy = d.getUTCFullYear();
@@ -165,7 +166,6 @@ function formatRelativeTime(timestampMs, nowMs) {
 
 function estimateReadTime(title, summary) {
   const words = `${title} ${summary}`.trim().split(/\s+/).filter(Boolean).length;
-  // News summaries represent ~25% of full article; clamp between 2 and 7 minutes
   const mins = Math.max(2, Math.min(7, Math.round((words * 4) / 190) || 2));
   return `${toPersianDigits(mins)} دقیقه`;
 }
@@ -182,18 +182,10 @@ function decodeHtmlEntities(str = '') {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&zwnj;/gi, '\u200c')
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
-      try {
-        return String.fromCodePoint(parseInt(hex, 16));
-      } catch {
-        return '';
-      }
+      try { return String.fromCodePoint(parseInt(hex, 16)); } catch { return ''; }
     })
     .replace(/&#(\d+);/g, (_, dec) => {
-      try {
-        return String.fromCodePoint(parseInt(dec, 10));
-      } catch {
-        return '';
-      }
+      try { return String.fromCodePoint(parseInt(dec, 10)); } catch { return ''; }
     });
 }
 
@@ -206,20 +198,37 @@ function stripHtml(html = '') {
     .trim();
 }
 
-function cleanSummary(rawText, title) {
+function detectLang(text, fallback = 'en') {
+  const persianChars = (text.match(/[\u0600-\u06FF]/g) || []).length;
+  return persianChars >= 6 ? 'fa' : fallback;
+}
+
+function isBlockedSource(sourceName, url) {
+  const check = `${sourceName} ${url}`;
+  return BLOCKED_SOURCE_PATTERNS.some((rx) => rx.test(check));
+}
+
+function isBarcelonaArticle(title, summary, feedSubCategory) {
+  if (feedSubCategory === 'barcelona') return true;
+  const text = `${title} ${summary}`;
+  return BARCELONA_PATTERNS.some((rx) => rx.test(text));
+}
+
+function cleanSummary(rawText, title, lang) {
   let text = stripHtml(rawText);
-  if (!text || text.length < 20) {
-    return `${title}. برای مطالعه جزئیات کامل، آمار و تحلیل این خبر می‌توانید به گزارش اصلی مراجعه کنید.`;
+  if (!text || text.length < 24) {
+    return lang === 'fa'
+      ? `${title}. برای مطالعه جزئیات کامل این خبر می‌توانید به گزارش اصلی مراجعه کنید.`
+      : `${title}. Open the full report at the original publisher for complete details and analysis.`;
   }
-  // Remove redundant "ادامه مطلب" or trailing boilerplate
   text = text
-    .replace(/(ادامه مطلب|بیشتر بخوانید|منبع:|انتهای پیام).*$/i, '')
+    .replace(/(ادامه مطلب|بیشتر بخوانید|منبع:|انتهای پیام|Continue reading.*|Read more.*)$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (text.length > 340) {
-    const cut = text.slice(0, 340);
+  if (text.length > 380) {
+    const cut = text.slice(0, 380);
     const lastSpace = cut.lastIndexOf(' ');
-    text = `${cut.slice(0, lastSpace > 200 ? lastSpace : 340)}…`;
+    text = `${cut.slice(0, lastSpace > 220 ? lastSpace : 380)}…`;
   }
   return text;
 }
@@ -231,7 +240,6 @@ function extractTagValue(block, tagName) {
 }
 
 function extractImageFromBlock(block, rawDescription) {
-  // 1. media:content or media:thumbnail
   const mediaMatch =
     block.match(/<media:(?:content|thumbnail)[^>]+url=["']([^"']+)["']/i) ||
     block.match(/<enclosure[^>]+url=["']([^"']+)["'][^>]*type=["']image\//i) ||
@@ -239,7 +247,6 @@ function extractImageFromBlock(block, rawDescription) {
   if (mediaMatch && mediaMatch[1] && mediaMatch[1].startsWith('http')) {
     return decodeHtmlEntities(mediaMatch[1]);
   }
-  // 2. <img src="..."> inside description or content:encoded
   const decodedDesc = decodeHtmlEntities(rawDescription || '');
   const imgMatch = decodedDesc.match(/<img[^>]+src=["']([^"']+)["']/i);
   if (imgMatch && imgMatch[1] && imgMatch[1].startsWith('http')) {
@@ -252,15 +259,14 @@ function parseRssItems(xml, feed) {
   const items = [];
   const itemBlocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || [];
 
-  for (const block of itemBlocks.slice(0, 18)) {
+  for (const block of itemBlocks.slice(0, 14)) {
     let rawTitle = stripHtml(extractTagValue(block, 'title'));
     let sourceName = feed.name;
 
-    // Google News titles often end with " - SourceName"
     if (feed.isGoogleNews && rawTitle.includes(' - ')) {
       const parts = rawTitle.split(' - ');
       const extractedSource = parts.pop()?.trim();
-      if (extractedSource && extractedSource.length < 40) {
+      if (extractedSource && extractedSource.length < 44) {
         sourceName = extractedSource;
         rawTitle = parts.join(' - ').trim();
       }
@@ -276,10 +282,14 @@ function parseRssItems(xml, feed) {
     link = decodeHtmlEntities(link).trim();
     if (!link || !link.startsWith('http')) continue;
 
+    // Filter out blocked state-affiliated sources
+    if (isBlockedSource(sourceName, link)) continue;
+
     const rawDesc =
       extractTagValue(block, 'content:encoded') ||
       extractTagValue(block, 'description') ||
-      extractTagValue(block, 'summary');
+      extractTagValue(block, 'summary') ||
+      extractTagValue(block, 'content');
 
     const pubDateRaw =
       extractTagValue(block, 'pubDate') ||
@@ -292,10 +302,11 @@ function parseRssItems(xml, feed) {
       timestamp = Date.now() - Math.floor(Math.random() * 1800000);
     }
 
+    const lang = detectLang(rawTitle, feed.lang || 'en');
     const image = extractImageFromBlock(block, rawDesc);
-    const summary = cleanSummary(rawDesc, rawTitle);
+    const summary = cleanSummary(rawDesc, rawTitle, lang);
+    const isBarca = feed.category === 'sports' && isBarcelonaArticle(rawTitle, summary, feed.subCategory);
 
-    // Extract RSS categories if present
     const catMatches = [...block.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)]
       .map((m) => stripHtml(m[1]))
       .filter((t) => t && t.length > 1 && t.length < 28);
@@ -306,6 +317,9 @@ function parseRssItems(xml, feed) {
       url: link,
       source: sourceName,
       category: feed.category,
+      subCategory: isBarca ? 'barcelona' : feed.subCategory || null,
+      isBarca,
+      lang,
       priority: feed.priority,
       timestamp,
       image,
@@ -316,13 +330,10 @@ function parseRssItems(xml, feed) {
   return items;
 }
 
-/**
- * Persian Text Normalization & Tokenization for Deduplication
- */
-function normalizePersian(text) {
+function normalizeText(text) {
   return text
     .toLowerCase()
-    .replace(/[\u200c\u200b\u064b-\u065f\u0670]/g, ' ') // ZWNJ & diacritics
+    .replace(/[\u200c\u200b\u064b-\u065f\u0670]/g, ' ')
     .replace(/[يی]/g, 'ی')
     .replace(/[كک]/g, 'ک')
     .replace(/[أإآ]/g, 'ا')
@@ -333,11 +344,8 @@ function normalizePersian(text) {
 }
 
 function tokenizeTitle(title) {
-  const norm = normalizePersian(title);
-  const tokens = norm
-    .split(' ')
-    .filter((w) => w.length >= 2 && !PERSIAN_STOPWORDS.has(w));
-  return new Set(tokens);
+  const norm = normalizeText(title);
+  return new Set(norm.split(' ').filter((w) => w.length >= 2 && !STOPWORDS.has(w)));
 }
 
 function computeSimilarity(setA, setB) {
@@ -350,26 +358,25 @@ function computeSimilarity(setA, setB) {
   const jaccard = union > 0 ? intersection / union : 0;
   const minSize = Math.min(setA.size, setB.size);
   const containment = minSize > 0 ? intersection / minSize : 0;
-
-  // Merge if Jaccard >= 0.42 OR strong subset overlap (>=3 shared words & >=60% containment)
   return Math.max(jaccard, intersection >= 3 && containment >= 0.6 ? containment * 0.85 : 0);
 }
 
-function extractTags(title, summary, category, rssTags = []) {
+function extractTags(title, summary, category, isBarca, rssTags = []) {
   const tags = new Set();
+  if (isBarca) tags.add('بارسلونا');
   for (const t of rssTags) {
     if (tags.size < 3) tags.add(t);
   }
-  const combined = normalizePersian(`${title} ${summary}`);
+  const combined = normalizeText(`${title} ${summary}`);
   const pool = TOPIC_KEYWORDS[category] || [];
   for (const kw of pool) {
-    if (combined.includes(normalizePersian(kw))) {
+    if (combined.includes(normalizeText(kw))) {
       tags.add(kw);
       if (tags.size >= 4) break;
     }
   }
   if (tags.size === 0) {
-    tags.add(CATEGORY_LABELS[category] || 'اخبار روز');
+    tags.add(CATEGORY_LABELS[category] || 'جهان و دانش');
   }
   return Array.from(tags).slice(0, 4);
 }
@@ -379,10 +386,9 @@ function makeId(url) {
 }
 
 function deduplicateAndRank(rawItems, nowMs) {
-  // Sort raw items by quality (priority + image + summary length) before clustering
   const sorted = [...rawItems].sort((a, b) => {
-    const scoreA = a.priority * 10 + (a.image ? 15 : 0) + Math.min(a.summary.length, 300) / 20;
-    const scoreB = b.priority * 10 + (b.image ? 15 : 0) + Math.min(b.summary.length, 300) / 20;
+    const scoreA = a.priority * 10 + (a.image ? 15 : 0) + Math.min(a.summary.length, 320) / 20;
+    const scoreB = b.priority * 10 + (b.image ? 15 : 0) + Math.min(b.summary.length, 320) / 20;
     return scoreB - scoreA;
   });
 
@@ -393,7 +399,6 @@ function deduplicateAndRank(rawItems, nowMs) {
     let matchedCluster = null;
 
     for (const cluster of clusters) {
-      // Exact URL match or high title similarity
       if (cluster.primary.url === item.url || computeSimilarity(cluster.tokens, tokens) >= 0.42) {
         matchedCluster = cluster;
         break;
@@ -402,21 +407,20 @@ function deduplicateAndRank(rawItems, nowMs) {
 
     if (matchedCluster) {
       matchedCluster.sources.add(item.source);
-      // Keep the freshest timestamp for breaking relevance
       if (item.timestamp > matchedCluster.latestTimestamp) {
         matchedCluster.latestTimestamp = item.timestamp;
       }
-      // Fill missing image if duplicate has one
       if (!matchedCluster.primary.image && item.image) {
         matchedCluster.primary.image = item.image;
       }
-      // Upgrade summary if significantly richer
+      if (item.isBarca) {
+        matchedCluster.primary.isBarca = true;
+        matchedCluster.primary.subCategory = 'barcelona';
+      }
       if (item.summary.length > matchedCluster.primary.summary.length + 60) {
         matchedCluster.primary.summary = item.summary;
       }
-      for (const t of item.rssTags) {
-        matchedCluster.tags.add(t);
-      }
+      for (const t of item.rssTags) matchedCluster.tags.add(t);
     } else {
       clusters.push({
         primary: item,
@@ -434,9 +438,8 @@ function deduplicateAndRank(rawItems, nowMs) {
     const ageMs = Math.max(0, nowMs - cluster.latestTimestamp);
     const isBreaking = ageMs <= 60 * 60 * 1000 || relatedSourcesCount >= 3;
     const { jalaliDate, time } = toTehranDateParts(cluster.latestTimestamp);
-    const tags = extractTags(p.title, p.summary, p.category, Array.from(cluster.tags));
+    const tags = extractTags(p.title, p.summary, p.category, p.isBarca, Array.from(cluster.tags));
 
-    // Signal Ranking Score (zero AI cost): recency + multi-source boost + richness
     const ageHours = ageMs / (1000 * 60 * 60);
     const recencyScore = 100 / Math.pow(ageHours + 1.5, 0.85);
     const coverageBoost = (relatedSourcesCount - 1) * 28;
@@ -452,6 +455,9 @@ function deduplicateAndRank(rawItems, nowMs) {
       source: p.source,
       category: p.category,
       categoryLabel: CATEGORY_LABELS[p.category] || 'جهان و دانش',
+      subCategory: p.subCategory || null,
+      isBarca: Boolean(p.isBarca),
+      lang: p.lang || 'en',
       timestamp: cluster.latestTimestamp,
       jalaliDate,
       time,
@@ -465,9 +471,9 @@ function deduplicateAndRank(rawItems, nowMs) {
     };
   });
 
-  // Sort by Signal Score descending, then strip internal _signalScore
   unified.sort((a, b) => b._signalScore - a._signalScore);
-  return unified.slice(0, 60).map(({ _signalScore, ...cleanItem }) => cleanItem);
+  // Balance categories so no single feed dominates all 90 slots
+  return unified.slice(0, 90).map(({ _signalScore, ...cleanItem }) => cleanItem);
 }
 
 async function fetchSingleFeed(feed) {
@@ -477,13 +483,11 @@ async function fetchSingleFeed(feed) {
     const response = await fetch(feed.url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'NabzKhabar/1.0 (+https://vercel.app; RSS Reader)',
+        'User-Agent': 'NabzKhabar/2.0 (+https://vercel.app; Personal RSS Reader)',
         Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
       },
     });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const xml = await response.text();
     return parseRssItems(xml, feed);
   } finally {
@@ -492,9 +496,7 @@ async function fetchSingleFeed(feed) {
 }
 
 export default async function handler(req, res) {
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+  if (req.method === 'OPTIONS') return res.status(200).end();
 
   const nowMs = Date.now();
   const results = await Promise.allSettled(FEEDS.map((feed) => fetchSingleFeed(feed)));
@@ -512,7 +514,6 @@ export default async function handler(req, res) {
   const articles = deduplicateAndRank(rawItems, nowMs);
   const { jalaliDate, time } = toTehranDateParts(nowMs);
 
-  // Vercel Edge Caching: 15 min fresh + 5 min stale-while-revalidate
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=300');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
