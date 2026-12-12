@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نبضِ خبر — روزنامه دیجیتال شخصی و لحظه‌ای</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            warmbg: '#F5F0E6',
+            charcoal: '#1C1917',
+            indigoaccent: '#5B5BD6',
+            butter: '#FDE68A',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #F5F0E6;
+      --glass-bg: rgba(253, 250, 244, 0.76);
+      --glass-bg-strong: rgba(253, 250, 244, 0.90);
+      --glass-border: rgba(255, 252, 245, 0.92);
+      --glass-ring: rgba(168, 152, 128, 0.22);
+      --glass-shadow: 0 12px 32px -12px rgba(84, 67, 44, 0.10), 0 2px 6px -1px rgba(84, 67, 44, 0.05);
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+      --source-color: #5B5BD6;
+    }
+
+    html.dark {
+      --bg-canvas: #0B0F19;
+      --glass-bg: rgba(26, 34, 54, 0.68);
+      --glass-bg-strong: rgba(21, 27, 46, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.10);
+      --glass-ring: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55), 0 2px 8px -1px rgba(0, 0, 0, 0.35);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --source-color: #818CF8;
+    }
+
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Warm paper-pastel ambient canvas in Light Mode, Deep navy-charcoal in Dark Mode */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(236, 230, 246, 0.92) 0%, rgba(236, 230, 246, 0) 46%),
+        radial-gradient(circle at 86% 18%, rgba(247, 237, 226, 0.95) 0%, rgba(247, 237, 226, 0) 48%),
+        radial-gradient(circle at 52% 88%, rgba(236, 230, 246, 0.65) 0%, rgba(245, 240, 230, 0) 52%),
+        linear-gradient(160deg, #F5F0E6 0%, #F7EDE2 52%, #F2ECE4 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    html.dark .ambient-canvas {
+      background:
+        radial-gradient(circle at 16% 12%, rgba(91, 91, 214, 0.18) 0%, rgba(11, 15, 25, 0) 44%),
+        radial-gradient(circle at 84% 22%, rgba(56, 189, 248, 0.10) 0%, rgba(11, 15, 25, 0) 46%),
+        radial-gradient(circle at 50% 90%, rgba(91, 91, 214, 0.12) 0%, rgba(11, 15, 25, 0) 50%),
+        linear-gradient(155deg, #0B0F19 0%, #101626 50%, #151B2E 100%);
+    }
+
+    /* Spatial Editorial Glass Surfaces */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, opacity 0.25s ease, border-color 0.25s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Mandatory Bold Tabular Numbers */
+    .num {
+      font-weight: 800 !important;
+      font-feature-settings: "tnum" 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .source-meta {
+      color: var(--source-color);
+    }
+
+    /* Hide scrollbar cleanly for thumb-friendly pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth RTL Breaking News Ticker */
+    @keyframes ticker-rtl {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker-rtl 36s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    /* Clamp helpers */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Read state subtle dimming */
+    .article-read {
+      opacity: 0.62;
+    }
+    .article-read:hover {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-butter selection:text-charcoal">
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
+  <!-- 1. Breaking News Ticker -->
+  <div id="breaking-bar" class="sticky top-0 z-40 glass-strong border-b border-stone-300/40 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-10 flex items-center gap-3 overflow-hidden">
+      <div class="shrink-0 flex items-center gap-2 bg-[#FDE68A] text-[#1C1917] px-2.5 py-0.5 rounded-full text-xs font-extrabold shadow-sm">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-600 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
+        </span>
+        <span>فوری</span>
+      </div>
+      <div class="ticker-wrap flex-1 overflow-hidden relative">
+        <div id="ticker-track" class="ticker-track items-center gap-8 text-xs sm:text-sm font-semibold">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-16">
+
+    <!-- 2. Digital Newspaper Header -->
+    <header class="glass-panel rounded-3xl p-4 sm:p-6 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Brand & Live Date / Weekday Strip -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#1C1917] dark:bg-[#F5F0E6] text-[#F5F0E6] dark:text-[#1C1917] flex items-center justify-center shadow-md shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12h4l3-8 4 16 3-8h6" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight">نبضِ خبر</h1>
+                <span id="connection-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>زنده</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5 text-xs text-stone-600 dark:text-slate-400">
+                <span id="header-jalali-date" class="num text-stone-800 dark:text-slate-200">۱۴۰۵/۰۹/۲۲</span>
+                <span>•</span>
+                <span>خوانده‌نشده: <span id="unread-counter" class="num text-[#5B5BD6] dark:text-indigo-400">۰</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekday Strip -->
+          <div id="weekday-strip" class="flex items-center gap-1 bg-stone-900/5 dark:bg-white/5 p-1 rounded-full overflow-x-auto no-scrollbar" aria-label="روزهای هفته">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Controls: Search Capsule, Unread Toggle, View Switcher, Refresh, Theme -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Search Capsule -->
+          <div class="relative flex-1 sm:flex-initial sm:w-60">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="جستجو در تیتر، خلاصه یا منبع..."
+              class="w-full rounded-full bg-white/75 dark:bg-slate-900/65 border border-stone-300/70 dark:border-white/15 py-2 pr-9 pl-8 text-xs sm:text-sm font-medium placeholder:text-stone-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#5B5BD6]/40 transition"
+            />
+            <svg class="w-4 h-4 text-stone-400 dark:text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+            </svg>
+            <button
+              id="search-clear"
+              type="button"
+              title="پاک کردن جستجو"
+              class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 dark:bg-slate-700 text-stone-600 dark:text-slate-200 flex items-center justify-center text-xs font-bold hover:bg-stone-300 dark:hover:bg-slate-600 transition"
+            >×</button>
+          </div>
+
+          <!-- Unread Only Quick Filter -->
+          <button
+            id="unread-toggle"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border border-stone-300/70 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-white/90 dark:hover:bg-white/10 transition"
+          >
+            <span class="w-2 h-2 rounded-full bg-[#5B5BD6]"></span>
+            <span>فقط خوانده‌نشده</span>
+          </button>
+
+          <!-- View Density Switcher -->
+          <div class="inline-flex items-center p-1 rounded-full bg-stone-900/5 dark:bg-white/5 border border-stone-300/50 dark:border-white/10" role="group" aria-label="تراکم نمایش">
+            <button
+              id="view-bento-btn"
+              type="button"
+              title="نمای مجله‌ای نامتقارن"
+              class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="10" height="10" rx="2" />
+                <rect x="15" y="3" width="6" height="10" rx="2" />
+                <rect x="3" y="15" width="18" height="6" rx="2" />
+              </svg>
+              <span class="hidden sm:inline">مجله‌ای</span>
+            </button>
+            <button
+              id="view-compact-btn"
+              type="button"
+              title="نمای تیتر فشرده"
+              class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+              </svg>
+              <span class="hidden sm:inline">فشرده</span>
+            </button>
+          </div>
+
+          <!-- Refresh Button -->
+          <button
+            id="refresh-btn"
+            type="button"
+            title="به‌روزرسانی اخبار"
+            class="w-9 h-9 rounded-full border border-stone-300/70 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition"
+          >
+            <svg id="refresh-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button
+            id="theme-toggle"
+            type="button"
+            title="تغییر تم روز و شب"
+            class="w-9 h-9 rounded-full bg-[#1C1917] dark:bg-[#F5F0E6] text-[#F5F0E6] dark:text-[#1C1917] flex items-center justify-center shadow-sm hover:opacity-90 transition"
+          >
+            <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="5" />
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fallback Connection Status Notice (Shown cleanly if /api/news is unreachable) -->
+      <div id="fallback-banner" class="hidden mt-4 px-4 py-2.5 rounded-2xl bg-[#FDE68A]/55 dark:bg-amber-400/15 border border-amber-400/50 dark:border-amber-300/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 font-semibold text-[#1C1917] dark:text-amber-200">
+          <span>⚡</span>
+          <span id="fallback-message">اتصال به سرویس زنده برقرار نشد؛ نسخه پیش‌نمایش هوشمند با اخبار نمونه نمایش داده می‌شود.</span>
+        </div>
+        <button id="retry-live-btn" type="button" class="px-3 py-1 rounded-full bg-[#1C1917] text-[#F5F0E6] dark:bg-amber-300 dark:text-[#1C1917] font-bold hover:opacity-90 transition">
+          تلاش مجدد
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. Thumb-Friendly Category Pills -->
+    <nav class="mb-6 -mx-1 px-1 overflow-x-auto no-scrollbar" aria-label="دسته‌بندی اخبار">
+      <div id="category-pills" class="flex items-center gap-2 min-w-max py-1">
+        <!-- Populated dynamically -->
+      </div>
+    </nav>
+
+    <!-- 4. Main Layout: Asymmetric Editorial Grid (8 cols) + Live Stream Sidebar (4 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Primary Editorial Feed -->
+      <main id="main-feed-container" class="lg:col-span-8 space-y-5">
+        <!-- Loading Skeletons initially -->
+        <div id="loading-skeleton" class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div class="md:col-span-7 h-96 rounded-3xl glass-panel animate-pulse"></div>
+          <div class="md:col-span-5 h-96 rounded-3xl glass-panel animate-pulse"></div>
+          <div class="md:col-span-6 h-48 rounded-3xl glass-panel animate-pulse"></div>
+          <div class="md:col-span-6 h-48 rounded-3xl glass-panel animate-pulse"></div>
+        </div>
+        <div id="articles-output"></div>
+      </main>
+
+      <!-- Live Stream Sidebar -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-14">
+        <section class="glass-panel rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#5B5BD6] animate-pulse"></span>
+              <h2 class="text-base font-black">رصد لحظه‌ای</h2>
+            </div>
+            <!-- Newest vs Most Covered Switcher -->
+            <div class="inline-flex p-1 rounded-full bg-stone-900/5 dark:bg-white/5 border border-stone-300/50 dark:border-white/10 text-xs">
+              <button id="stream-newest-btn" type="button" class="px-3 py-1 rounded-full font-bold transition">جدیدترین</button>
+              <button id="stream-trending-btn" type="button" class="px-3 py-1 rounded-full font-bold transition">پرتکرارترین</button>
+            </div>
+          </div>
+
+          <div id="live-stream-list" class="divide-y divide-stone-300/40 dark:divide-white/10">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-stone-300/40 dark:border-white/10 flex items-center justify-between text-[11px] text-stone-500 dark:text-slate-400">
+            <span>آخرین همگام‌سازی: <span id="last-sync-time" class="num text-stone-700 dark:text-slate-200">--:--</span></span>
+            <span id="sources-health" class="num font-bold text-[#5B5BD6] dark:text-indigo-400">۱۰ منبع</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 5. Redesigned Article Reader Modal -->
+  <div
+    id="article-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-stone-950/55 dark:bg-black/70 backdrop-blur-md transition-opacity duration-300 opacity-0"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div
+      id="modal-panel"
+      class="w-full max-w-3xl max-h-[90vh] flex flex-col glass-strong rounded-3xl overflow-hidden shadow-2xl transform transition-all duration-300 ease-out opacity-0 scale-95 translate-y-4"
+    >
+      <!-- Modal Top Toolbar -->
+      <div class="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-stone-300/40 dark:border-white/10 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="modal-category-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shrink-0"></span>
+          <span id="modal-breaking-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#FDE68A] text-[#1C1917] shrink-0"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="modal-bookmark-top"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition"
+          >
+            <!-- Updated dynamically -->
+          </button>
+          <button
+            id="modal-close-btn"
+            type="button"
+            aria-label="بستن پنجره خبر"
+            class="w-9 h-9 rounded-full bg-stone-900/10 dark:bg-white/10 hover:bg-stone-900/20 dark:hover:bg-white/20 flex items-center justify-center transition font-bold text-lg"
+          >×</button>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="overflow-y-auto flex-1">
+        <!-- Cover Image or Editorial Gradient Banner -->
+        <div id="modal-media-wrap" class="relative w-full h-56 sm:h-72 overflow-hidden">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-5">
+          <!-- Full Metadata Bar -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm pb-4 border-b border-stone-300/40 dark:border-white/10">
+            <span id="modal-source" class="source-meta font-extrabold"></span>
+            <span class="text-stone-400 dark:text-slate-600">•</span>
+            <span id="modal-jalali-time" class="num text-stone-800 dark:text-slate-200"></span>
+            <span class="text-stone-400 dark:text-slate-600">•</span>
+            <span id="modal-relative-time" class="num text-stone-600 dark:text-slate-300"></span>
+            <span class="text-stone-400 dark:text-slate-600">•</span>
+            <span class="text-stone-600 dark:text-slate-300">مطالعه: <span id="modal-read-time" class="num text-stone-900 dark:text-white"></span></span>
+            <span id="modal-sources-count" class="hidden px-2.5 py-0.5 rounded-full bg-[#FDE68A] text-[#1C1917] text-xs num"></span>
+          </div>
+
+          <!-- Large High-Contrast Headline -->
+          <h2 id="modal-title" class="text-xl sm:text-3xl font-black leading-snug text-[#1C1917] dark:text-white"></h2>
+
+          <!-- Full Readable Summary -->
+          <p id="modal-summary" class="text-base sm:text-lg leading-8 text-stone-700 dark:text-slate-200 font-normal"></p>
+
+          <!-- Topic Tags -->
+          <div id="modal-tags" class="flex flex-wrap items-center gap-2 pt-2"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 sm:px-7 py-4 border-t border-stone-300/40 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-stone-900/[0.02] dark:bg-white/[0.02]">
+        <div class="flex items-center gap-2">
+          <button
+            id="modal-bookmark-footer"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition"
+          ></button>
+          <button
+            id="modal-copy-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border border-stone-300/70 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/15 transition"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>کپی لینک</span>
+          </button>
+        </div>
+
+        <a
+          id="modal-external-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-md hover:opacity-90 transition"
+        >
+          <span>مشاهده متن کامل در مرجع اصلی</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 px-4 py-2.5 rounded-full bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] text-xs font-bold shadow-xl"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // --- Storage Safe Wrappers ---
+      const storage = {
+        get(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch {
+            return fallback;
+          }
+        },
+        set(key, value) {
+          try {
+            localStorage.setItem(key, JSON.stringify(value));
+          } catch {
+            // Ignore restricted storage environments
+          }
+        },
+      };
+
+      // --- Persian Formatting & Jalali Helpers ---
+      const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      const JALALI_MONTHS = [
+        'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+        'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+      ];
+      const WEEKDAYS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+      const WEEKDAYS_FULL = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+
+      function toFa(val) {
+        return String(val).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+      }
+
+      function toEnDigits(str) {
+        return String(str).replace(/[۰-۹]/g, (ch) => String(PERSIAN_DIGITS.indexOf(ch)));
+      }
+
+      function jalaliShortFromFull(jalaliDate) {
+        if (!jalaliDate) return '';
+        const parts = toEnDigits(jalaliDate).split('/');
+        if (parts.length !== 3) return jalaliDate;
+        const mIdx = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+        const monthName = JALALI_MONTHS[mIdx] || '';
+        return `${toFa(day)} ${monthName}`;
+      }
+
+      function getCurrentTehranJalali() {
+        const now = Date.now() + 210 * 60 * 1000;
+        const d = new Date(now);
+        const gy = d.getUTCFullYear();
+        const gm = d.getUTCMonth() + 1;
+        const gd = d.getUTCDate();
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        // JS getUTCDay(): 0=Sun..6=Sat -> Persian 0=Sat..6=Fri
+        const persianWeekdayIdx = (d.getUTCDay() + 1) % 7;
+
+        const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        let jy = gy <= 1600 ? 0 : 979;
+        let gy2 = gy <= 1600 ? gy - 621 : gy - 1600;
+        const gyNext = gm > 2 ? gy2 + 1 : gy2;
+        let days =
+          365 * gy2 +
+          Math.floor((gyNext + 3) / 4) -
+          Math.floor((gyNext + 99) / 100) +
+          Math.floor((gyNext + 399) / 400) -
+          80 +
+          gd +
+          g_d_m[gm - 1];
+        jy += 33 * Math.floor(days / 12053);
+        days %= 12053;
+        jy += 4 * Math.floor(days / 1461);
+        days %= 1461;
+        if (days > 365) {
+          jy += Math.floor((days - 1) / 365);
+          days = (days - 1) % 365;
+        }
+        const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+        const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+
+        return {
+          full: toFa(`${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`),
+          pretty: `${WEEKDAYS_FULL[persianWeekdayIdx]}، ${toFa(jd)} ${JALALI_MONTHS[jm - 1]} ${toFa(jy)}`,
+          time: toFa(`${hh}:${mm}`),
+          weekdayIdx: persianWeekdayIdx,
+        };
+      }
+
+      // --- Editorial SVG Cover Generator (Zero External Placeholder Dependencies) ---
+      function buildEditorialCover(category, seed = 0) {
+        const themes = {
+          tech: ['#1E1B4B', '#4338CA', '#818CF8', 'تکنولوژی و هوش مصنوعی'],
+          sports: ['#064E3B', '#047857', '#34D399', 'ورزش و رقابت'],
+          economy: ['#451A03', '#B45309', '#FBBF24', 'اقتصاد و بازار'],
+          world: ['#172554', '#1D4ED8', '#60A5FA', 'جهان و دانش'],
+        };
+        const [c1, c2, c3] = themes[category] || themes.world;
+        const cx1 = 18 + ((seed * 19) % 55);
+        const cx2 = 82 - ((seed * 13) % 40);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="g${seed}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="55%" stop-color="${c2}"/>
+              <stop offset="100%" stop-color="#0F172A"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#g${seed})"/>
+          <circle cx="${cx1 * 8}" cy="120" r="190" fill="${c3}" fill-opacity="0.22"/>
+          <circle cx="${cx2 * 8}" cy="360" r="230" fill="#FDE68A" fill-opacity="0.14"/>
+          <path d="M0 320 Q 220 240 420 310 T 800 280 L 800 450 L 0 450 Z" fill="#FFFFFF" fill-opacity="0.06"/>
+          <g stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1">
+            <line x1="0" y1="110" x2="800" y2="110"/>
+            <line x1="0" y1="225" x2="800" y2="225"/>
+            <line x1="0" y1="340" x2="800" y2="340"/>
+          </g>
+        </svg>`;
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+      }
+
+      // --- Resilient Fallback Dataset (Used seamlessly if /api/news is unreachable) ---
+      function createFallbackArticles() {
+        const now = Date.now();
+        const today = getCurrentTehranJalali();
+        const mkTime = (minsAgo) => {
+          const ts = now - minsAgo * 60 * 1000;
+          const d = new Date(ts + 210 * 60 * 1000);
+          const time = toFa(`${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`);
+          const rel = minsAgo < 60 ? `${toFa(minsAgo)} دقیقه پیش` : `${toFa(Math.floor(minsAgo / 60))} ساعت پیش`;
+          return { timestamp: ts, jalaliDate: today.full, time, relativeTime: rel };
+        };
+
+        return [
+          {
+            id: 'demo-tech-01',
+            title: 'نسل جدید مدل‌های هوش مصنوعی روی دستگاه با مصرف انرژی ۴۰ درصد کمتر معرفی شد',
+            summary: 'پژوهشگران حوزه پردازش لبه‌ای از معماری جدیدی رونمایی کردند که اجرای مدل‌های زبانی پیشرفته را مستقیماً روی گوشی‌های هوشمند و لپ‌تاپ‌ها بدون نیاز به سرور ابری ممکن می‌کند. به گفته توسعه‌دهندگان، این فناوری علاوه بر حفظ حریم خصوصی کاربر، سرعت پاسخ‌دهی را به زیر ۲۰۰ میلی‌ثانیه کاهش داده و مصرف باتری را به‌طور محسوسی بهینه کرده است.',
+            url: 'https://www.zoomit.ir/',
+            source: 'زومیت',
+            category: 'tech',
+            categoryLabel: 'تکنولوژی',
+            ...mkTime(14),
+            readTime: '۴ دقیقه',
+            relatedSourcesCount: 5,
+            isBreaking: true,
+            tags: ['هوش مصنوعی', 'تراشه', 'موبایل'],
+            image: buildEditorialCover('tech', 1),
+          },
+          {
+            id: 'demo-eco-02',
+            title: 'تحلیل بازار سرمایه: رشد شاخص هم‌وزن و افزایش ورود نقدینگی به صنایع صادرات‌محور',
+            summary: 'در معاملات امروز بازار سهام، گروه‌های فلزات اساسی، پتروشیمی و دارویی با تقاضای پایدار خریداران همراه شدند و ارزش معاملات خرد به بالاترین سطح دو هفته اخیر رسید. کارشناسان اقتصادی ثبات نرخ بهره و انتشار گزارش‌های فصلی فراتر از انتظار شرکت‌ها را عامل اصلی بازگشت اعتماد سرمایه‌گذاران ارزیابی می‌کنند.',
+            url: 'https://donya-e-eqtesad.com/',
+            source: 'دنیای اقتصاد',
+            category: 'economy',
+            categoryLabel: 'اقتصادی',
+            ...mkTime(26),
+            readTime: '۳ دقیقه',
+            relatedSourcesCount: 4,
+            isBreaking: true,
+            tags: ['بورس', 'صادرات', 'بازار سرمایه'],
+            image: buildEditorialCover('economy', 2),
+          },
+          {
+            id: 'demo-sports-03',
+            title: 'تغییرات تاکتیکی کادر فنی تیم ملی پیش از دیدار حساس هفته آینده در مرحله انتخابی',
+            summary: 'در تمرین نوبت عصر تیم ملی فوتبال، کادر فنی با تمرکز بر پرس از بالا و انتقال سریع توپ از میانه میدان، ترکیب احتمالی خط حمله را محک زد. بازیکنان لژیونر نیز پس از ریکاوری کامل به تمرینات گروهی اضافه شدند و شرایط بدنی نفرات اصلی برای بازی پیش‌رو کاملاً مطلوب گزارش شده است.',
+            url: 'https://www.varzesh3.com/',
+            source: 'ورزش۳',
+            category: 'sports',
+            categoryLabel: 'ورزشی',
+            ...mkTime(38),
+            readTime: '۳ دقیقه',
+            relatedSourcesCount: 3,
+            isBreaking: true,
+            tags: ['تیم ملی', 'فوتبال', 'انتخابی'],
+            image: buildEditorialCover('sports', 3),
+          },
+          {
+            id: 'demo-world-04',
+            title: 'دستاورد تازه تلسکوپ فضایی در رصد جو سیارات فراخورشیدی مشابه زمین',
+            summary: 'تیم بین‌المللی اخترشناسان با تحلیل داده‌های طیف‌سنجی مادون‌قرمز، نشانه‌های روشنی از بخار آب و ترکیب‌های کربنی در جو یک سیاره فراخورشیدی در فاصله ۱۲۰ سال نوری کشف کردند. این یافته گام مهمی در شناخت شرایط زیست‌پذیری منظومه‌های دوردست و دقیق‌تر کردن مدل‌های اقلیمی کیهانی به شمار می‌رود.',
+            url: 'https://feeds.bbci.co.uk/persian/rss.xml',
+            source: 'بی‌بی‌سی فارسی',
+            category: 'world',
+            categoryLabel: 'جهان و دانش',
+            ...mkTime(52),
+            readTime: '۵ دقیقه',
+            relatedSourcesCount: 4,
+            isBreaking: true,
+            tags: ['فضا', 'دانش', 'پژوهش'],
+            image: buildEditorialCover('world', 4),
+          },
+          {
+            id: 'demo-tech-05',
+            title: 'استاندارد جدید باتری‌های حالت جامد وارد فاز تولید آزمایشی برای خودروهای برقی شد',
+            summary: 'چند شرکت بزرگ تولیدکننده باتری اعلام کردند خط تولید پایلوت سلول‌های حالت جامد با چگالی انرژی ۴۰۰ وات‌ساعت بر کیلوگرم را راه‌اندازی کرده‌اند. این نسل از باتری‌ها امکان پیمایش بیش از ۹۰۰ کیلومتر با یک بار شارژ ۱۵ دقیقه‌ای را فراهم می‌کند و ایمنی حرارتی بسیار بالاتری نسبت به نمونه‌های لیتیوم‌یونی فعلی دارد.',
+            url: 'https://digiato.com/',
+            source: 'دیجیاتو',
+            category: 'tech',
+            categoryLabel: 'تکنولوژی',
+            ...mkTime(85),
+            readTime: '۴ دقیقه',
+            relatedSourcesCount: 2,
+            isBreaking: false,
+            tags: ['باتری', 'خودرو برقی', 'انرژی'],
+            image: buildEditorialCover('tech', 5),
+          },
+          {
+            id: 'demo-eco-06',
+            title: 'گزارش بانک جهانی از چشم‌انداز رشد تجارت دیجیتال و خدمات ابری در خاورمیانه',
+            summary: 'بر اساس گزارش جدید نهادهای بین‌المللی، سرمایه‌گذاری در زیرساخت‌های دیتاسنتر و فین‌تک در منطقه طی سال جاری بیش از ۲۲ درصد رشد داشته است. تحلیلگران معتقدند توسعه پرداخت‌های برون‌مرزی و هوشمندسازی زنجیره تأمین می‌تواند سهم اقتصاد دیجیتال را در تولید ناخالص داخلی کشورهای منطقه دو برابر کند.',
+            url: 'https://www.isna.ir/',
+            source: 'ایسنا',
+            category: 'economy',
+            categoryLabel: 'اقتصادی',
+            ...mkTime(115),
+            readTime: '۴ دقیقه',
+            relatedSourcesCount: 2,
+            isBreaking: false,
+            tags: ['اقتصاد دیجیتال', 'تجارت', 'فین‌تک'],
+            image: buildEditorialCover('economy', 6),
+          },
+          {
+            id: 'demo-sports-07',
+            title: 'برنامه کامل رقابت‌های هفته جدید لیگ قهرمانان و وضعیت مصدومان تیم‌های مدعی',
+            summary: 'در آستانه آغاز دور حساس رقابت‌های باشگاهی، چند تیم مدعی با بازگشت ستاره‌های خط میانی خود آماده نبردهای سرنوشت‌ساز می‌شوند. آمارهای فنی نشان می‌دهد میانگین گلزنی در دیدارهای خارج از خانه این فصل ۱۸ درصد افزایش یافته و بازی‌های برگشت غیرقابل‌پیش‌بینی‌تر از سال‌های گذشته دنبال می‌شود.',
+            url: 'https://www.varzesh3.com/',
+            source: 'ورزش۳',
+            category: 'sports',
+            categoryLabel: 'ورزشی',
+            ...mkTime(140),
+            readTime: '۳ دقیقه',
+            relatedSourcesCount: 1,
+            isBreaking: false,
+            tags: ['لیگ قهرمانان', 'فوتبال'],
+            image: buildEditorialCover('sports', 7),
+          },
+          {
+            id: 'demo-world-08',
+            title: 'شتاب بی‌سابقه نصب نیروگاه‌های خورشیدی و بادی در شبکه برق اروپا و شرق آسیا',
+            summary: 'آژانس بین‌المللی انرژی در تازه‌ترین بولتن فصلی خود اعلام کرد ظرفیت انرژی‌های تجدیدپذیر اضافه‌شده در نیمه نخست سال، رکورد تاریخی جدیدی ثبت کرده است. کاهش هزینه پنل‌های نسل جدید و توسعه سامانه‌های ذخیره‌سازی شبکه باعث شده سهم برق پاک در ساعات اوج مصرف به بالاترین میزان خود برسد.',
+            url: 'https://www.isna.ir/',
+            source: 'ایسنا',
+            category: 'world',
+            categoryLabel: 'جهان و دانش',
+            ...mkTime(185),
+            readTime: '۴ دقیقه',
+            relatedSourcesCount: 3,
+            isBreaking: true,
+            tags: ['انرژی', 'اقلیم', 'جهان'],
+            image: buildEditorialCover('world', 8),
+          },
+        ];
+      }
+
+      // --- Application State ---
+      const state = {
+        articles: [],
+        category: 'all', // all | tech | sports | economy | world | bookmarks
+        searchQuery: '',
+        unreadOnly: false,
+        viewMode: storage.get('nabz_view_mode', 'bento'), // bento | compact
+        streamTab: 'newest', // newest | trending
+        readIds: new Set(storage.get('nabz_read_ids', [])),
+        bookmarkIds: new Set(storage.get('nabz_bookmark_ids', [])),
+        theme: storage.get('nabz_theme', 'light'),
+        isLive: true,
+        activeModalId: null,
+        meta: { sourcesOk: 10, sourcesTotal: 10, updatedTime: '--:--' },
+      };
+
+      const CATEGORIES = [
+        { id: 'all', label: 'همه اخبار', icon: '✦' },
+        { id: 'tech', label: 'تکنولوژی', icon: '⚡' },
+        { id: 'sports', label: 'ورزشی', icon: '⚽' },
+        { id: 'economy', label: 'اقتصادی', icon: '📈' },
+        { id: 'world', label: 'جهان و دانش', icon: '🌍' },
+        { id: 'bookmarks', label: 'نشان‌شده‌ها', icon: '★' },
+      ];
+
+      // --- DOM Elements ---
+      const els = {
+        tickerTrack: document.getElementById('ticker-track'),
+        headerDate: document.getElementById('header-jalali-date'),
+        unreadCounter: document.getElementById('unread-counter'),
+        weekdayStrip: document.getElementById('weekday-strip'),
+        searchInput: document.getElementById('search-input'),
+        searchClear: document.getElementById('search-clear'),
+        unreadToggle: document.getElementById('unread-toggle'),
+        viewBentoBtn: document.getElementById('view-bento-btn'),
+        viewCompactBtn: document.getElementById('view-compact-btn'),
+        refreshBtn: document.getElementById('refresh-btn'),
+        refreshIcon: document.getElementById('refresh-icon'),
+        themeToggle: document.getElementById('theme-toggle'),
+        connectionPill: document.getElementById('connection-pill'),
+        fallbackBanner: document.getElementById('fallback-banner'),
+        fallbackMessage: document.getElementById('fallback-message'),
+        retryLiveBtn: document.getElementById('retry-live-btn'),
+        categoryPills: document.getElementById('category-pills'),
+        loadingSkeleton: document.getElementById('loading-skeleton'),
+        articlesOutput: document.getElementById('articles-output'),
+        streamNewestBtn: document.getElementById('stream-newest-btn'),
+        streamTrendingBtn: document.getElementById('stream-trending-btn'),
+        liveStreamList: document.getElementById('live-stream-list'),
+        lastSyncTime: document.getElementById('last-sync-time'),
+        sourcesHealth: document.getElementById('sources-health'),
+        modal: document.getElementById('article-modal'),
+        modalPanel: document.getElementById('modal-panel'),
+        modalCategoryPill: document.getElementById('modal-category-pill'),
+        modalBreakingBadge: document.getElementById('modal-breaking-badge'),
+        modalBookmarkTop: document.getElementById('modal-bookmark-top'),
+        modalBookmarkFooter: document.getElementById('modal-bookmark-footer'),
+        modalCloseBtn: document.getElementById('modal-close-btn'),
+        modalMediaWrap: document.getElementById('modal-media-wrap'),
+        modalSource: document.getElementById('modal-source'),
+        modalJalaliTime: document.getElementById('modal-jalali-time'),
+        modalRelativeTime: document.getElementById('modal-relative-time'),
+        modalReadTime: document.getElementById('modal-read-time'),
+        modalSourcesCount: document.getElementById('modal-sources-count'),
+        modalTitle: document.getElementById('modal-title'),
+        modalSummary: document.getElementById('modal-summary'),
+        modalTags: document.getElementById('modal-tags'),
+        modalCopyBtn: document.getElementById('modal-copy-btn'),
+        modalExternalLink: document.getElementById('modal-external-link'),
+        toast: document.getElementById('toast'),
+      };
+
+      // --- Toast Helper ---
+      let toastTimer = null;
+      function showToast(msg) {
+        clearTimeout(toastTimer);
+        els.toast.textContent = msg;
+        els.toast.classList.remove('opacity-0', 'translate-y-3');
+        els.toast.classList.add('opacity-100', 'translate-y-0');
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('opacity-0', 'translate-y-3');
+          els.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2300);
+      }
+
+      // --- Safe Copy Link ---
+      async function copyText(url) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(url);
+            showToast('لینک خبر در حافظه کپی شد');
+            return;
+          }
+        } catch {
+          // fallback below
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('لینک خبر در حافظه کپی شد');
+        } catch {
+          showToast('امکان کپی خودکار لینک در این مرورگر نبود');
+        }
+      }
+
+      // --- Theme Management ---
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+        storage.set('nabz_theme', state.theme);
+      }
+
+      // --- Header Date & Weekday Strip ---
+      function renderHeaderDate() {
+        const info = getCurrentTehranJalali();
+        els.headerDate.textContent = info.pretty;
+        els.weekdayStrip.innerHTML = WEEKDAYS.map((label, idx) => {
+          const active = idx === info.weekdayIdx;
+          return `<span title="${WEEKDAYS_FULL[idx]}" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold transition ${
+            active
+              ? 'bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-sm'
+              : 'text-stone-500 dark:text-slate-400'
+          }">${label}</span>`;
+        }).join('');
+      }
+
+      // --- Filter Pipeline ---
+      function getFilteredArticles() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.articles.filter((a) => {
+          if (state.category === 'bookmarks') {
+            if (!state.bookmarkIds.has(a.id)) return false;
+          } else if (state.category !== 'all' && a.category !== state.category) {
+            return false;
+          }
+          if (state.unreadOnly && state.readIds.has(a.id)) return false;
+          if (q) {
+            const hay = `${a.title} ${a.summary} ${a.source} ${(a.tags || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      // --- Escape HTML for Safe Rendering ---
+      function esc(str = '') {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // --- Multi-Source Badge Markup ---
+      function multiSourceBadge(count) {
+        if (!count || count < 2) return '';
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FDE68A] text-[#1C1917] text-[11px] font-extrabold shadow-sm">
+          <span>🔥</span>
+          <span>پوشش در <span class="num">${toFa(count)}</span> منبع</span>
+        </span>`;
+      }
+
+      // --- Dual Timestamp Markup ---
+      function dualTimestampHtml(a) {
+        const shortDate = jalaliShortFromFull(a.jalaliDate);
+        return `<div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs text-stone-600 dark:text-slate-300">
+          <span class="num text-stone-900 dark:text-white">${esc(a.relativeTime)}</span>
+          <span class="text-stone-400 dark:text-slate-500">•</span>
+          <span class="num">${esc(shortDate)} • ${esc(a.time)}</span>
+        </div>`;
+      }
+
+      // --- Action Buttons Markup (Bookmark + Copy) ---
+      function quickActionsHtml(a) {
+        const bookmarked = state.bookmarkIds.has(a.id);
+        return `<div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            data-action="bookmark"
+            data-id="${esc(a.id)}"
+            title="${bookmarked ? 'حذف از نشان‌شده‌ها' : 'افزودن به نشان‌شده‌ها'}"
+            class="w-8 h-8 rounded-full flex items-center justify-center border transition ${
+              bookmarked
+                ? 'bg-[#FDE68A] border-amber-400 text-[#1C1917] shadow-sm'
+                : 'bg-white/65 dark:bg-white/10 border-stone-300/60 dark:border-white/15 text-stone-600 dark:text-slate-300 hover:bg-white dark:hover:bg-white/20'
+            }"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            data-action="copy"
+            data-id="${esc(a.id)}"
+            title="کپی لینک خبر"
+            class="w-8 h-8 rounded-full flex items-center justify-center border bg-white/65 dark:bg-white/10 border-stone-300/60 dark:border-white/15 text-stone-600 dark:text-slate-300 hover:bg-white dark:hover:bg-white/20 transition"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke-linecap="round"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>`;
+      }
+
+      // --- Render Breaking Ticker ---
+      function renderTicker() {
+        const breaking = state.articles.filter((a) => a.isBreaking).slice(0, 8);
+        const list = breaking.length ? breaking : state.articles.slice(0, 6);
+        if (!list.length) {
+          els.tickerTrack.innerHTML = '<span class="text-stone-500">در حال دریافت تیترهای داغ...</span>';
+          return;
+        }
+        const chunk = list
+          .map(
+            (a) => `<button type="button" data-action="open" data-id="${esc(a.id)}" class="inline-flex items-center gap-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition whitespace-nowrap">
+              <span class="source-meta font-extrabold">${esc(a.source)}:</span>
+              <span>${esc(a.title)}</span>
+              <span class="num text-[11px] text-stone-500 dark:text-slate-400">(${esc(a.relativeTime)})</span>
+            </button>`
+          )
+          .join('<span class="text-stone-400 dark:text-slate-600">◆</span>');
+
+        // Duplicate once for seamless loop
+        els.tickerTrack.innerHTML = `${chunk}<span class="text-stone-400 dark:text-slate-600">◆</span>${chunk}`;
+      }
+
+      // --- Render Category Pills ---
+      function renderCategoryPills() {
+        const bmCount = state.bookmarkIds.size;
+        els.categoryPills.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.category === cat.id;
+          const badge =
+            cat.id === 'bookmarks'
+              ? `<span class="num px-1.5 py-0.2 rounded-full text-[11px] ${
+                  active
+                    ? 'bg-[#FDE68A] text-[#1C1917]'
+                    : 'bg-stone-900/10 dark:bg-white/10 text-stone-700 dark:text-slate-200'
+                }">${toFa(bmCount)}</span>`
+              : '';
+          return `<button
+            type="button"
+            data-category="${cat.id}"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+              active
+                ? 'bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-md'
+                : 'glass-panel text-stone-700 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-white/10'
+            }"
+          >
+            <span>${cat.icon}</span>
+            <span>${cat.label}</span>
+            ${badge}
+          </button>`;
+        }).join('');
+      }
+
+      // --- Render Controls State ---
+      function renderControlStates() {
+        const unreadCount = state.articles.filter((a) => !state.readIds.has(a.id)).length;
+        els.unreadCounter.textContent = toFa(unreadCount);
+
+        els.unreadToggle.setAttribute('aria-pressed', String(state.unreadOnly));
+        if (state.unreadOnly) {
+          els.unreadToggle.classList.add('bg-[#1C1917]', 'text-[#F5F0E6]', 'dark:bg-[#F5F0E6]', 'dark:text-[#1C1917]', 'border-transparent');
+          els.unreadToggle.classList.remove('bg-white/60', 'dark:bg-white/5');
+        } else {
+          els.unreadToggle.classList.remove('bg-[#1C1917]', 'text-[#F5F0E6]', 'dark:bg-[#F5F0E6]', 'dark:text-[#1C1917]', 'border-transparent');
+          els.unreadToggle.classList.add('bg-white/60', 'dark:bg-white/5');
+        }
+
+        const isBento = state.viewMode === 'bento';
+        els.viewBentoBtn.className = `px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${
+          isBento
+            ? 'bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-sm'
+            : 'text-stone-600 dark:text-slate-300'
+        }`;
+        els.viewCompactBtn.className = `px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${
+          !isBento
+            ? 'bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-sm'
+            : 'text-stone-600 dark:text-slate-300'
+        }`;
+
+        els.searchClear.classList.toggle('hidden', !state.searchQuery);
+      }
+
+      // --- Render Main Feed (Editorial Bento vs Compact List) ---
+      function renderMainFeed() {
+        const list = getFilteredArticles();
+        els.loadingSkeleton.classList.add('hidden');
+
+        if (!list.length) {
+          const emptyMsg =
+            state.category === 'bookmarks'
+              ? 'هنوز خبری را نشان نکرده‌اید. روی آیکون نشانک هر خبر بزنید تا اینجا ذخیره شود.'
+              : state.unreadOnly
+              ? 'تبریک! تمام اخبار این بخش را خوانده‌اید.'
+              : 'خبری با فیلتر یا عبارت جستجوی فعلی پیدا نشد.';
+          els.articlesOutput.innerHTML = `<div class="glass-panel rounded-3xl p-10 text-center space-y-3">
+            <div class="text-3xl">📰</div>
+            <p class="text-sm sm:text-base font-bold text-stone-700 dark:text-slate-200">${emptyMsg}</p>
+            <button type="button" id="reset-filters-btn" class="px-4 py-2 rounded-full text-xs font-extrabold bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] hover:opacity-90 transition">
+              نمایش همه اخبار
+            </button>
+          </div>`;
+          return;
+        }
+
+        if (state.viewMode === 'compact') {
+          els.articlesOutput.innerHTML = `<div class="glass-panel rounded-3xl divide-y divide-stone-300/40 dark:divide-white/10 overflow-hidden">
+            ${list
+              .map((a) => {
+                const readCls = state.readIds.has(a.id) ? 'article-read' : '';
+                return `<article class="p-4 sm:px-5 hover:bg-white/45 dark:hover:bg-white/5 transition flex items-start justify-between gap-3 ${readCls}">
+                  <div class="flex-1 min-w-0 cursor-pointer" data-action="open" data-id="${esc(a.id)}">
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span class="source-meta text-xs font-extrabold">${esc(a.source)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-900/5 dark:bg-white/10 text-stone-700 dark:text-slate-300">${esc(a.categoryLabel)}</span>
+                      ${multiSourceBadge(a.relatedSourcesCount)}
+                    </div>
+                    <h3 class="text-sm sm:text-base font-extrabold leading-snug mb-1.5 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(a.title)}</h3>
+                    ${dualTimestampHtml(a)}
+                  </div>
+                  ${quickActionsHtml(a)}
+                </article>`;
+              })
+              .join('')}
+          </div>`;
+          return;
+        }
+
+        // Editorial Bento Mode: Hero (col-span-7) + Spotlight (col-span-5) + Balanced Cards below
+        const hero = list[0];
+        const spotlight = list[1];
+        const rest = list.slice(2);
+
+        const heroCover = hero.image || buildEditorialCover(hero.category, 11);
+        const heroRead = state.readIds.has(hero.id) ? 'article-read' : '';
+
+        let html = `<div class="grid grid-cols-1 md:grid-cols-12 gap-5">`;
+
+        // Wide Hero Card
+        html += `<article class="${spotlight ? 'md:col-span-7' : 'md:col-span-12'} glass-card rounded-3xl overflow-hidden flex flex-col ${heroRead}">
+          <div class="relative h-56 sm:h-64 overflow-hidden cursor-pointer group" data-action="open" data-id="${esc(hero.id)}">
+            <img src="${esc(heroCover)}" alt="${esc(hero.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.src='${buildEditorialCover(hero.category, 21)}'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
+            <!-- Floating Glass Tags on Corners -->
+            <div class="absolute top-3.5 right-3.5 flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-black/45 text-white backdrop-blur-md border border-white/20">${esc(hero.categoryLabel)}</span>
+              ${hero.isBreaking ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#FDE68A] text-[#1C1917] shadow-sm">⚡ خبر داغ</span>' : ''}
+            </div>
+            <div class="absolute bottom-3.5 right-3.5 left-3.5 flex items-center justify-between gap-2">
+              ${multiSourceBadge(hero.relatedSourcesCount)}
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/45 text-white backdrop-blur-md border border-white/15 num">مطالعه ${esc(hero.readTime)}</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            <div class="cursor-pointer" data-action="open" data-id="${esc(hero.id)}">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="source-meta text-xs font-extrabold">${esc(hero.source)}</span>
+                ${dualTimestampHtml(hero)}
+              </div>
+              <h2 class="text-lg sm:text-xl font-black leading-snug mb-2.5 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(hero.title)}</h2>
+              <p class="text-sm leading-7 text-stone-600 dark:text-slate-300 line-clamp-3">${esc(hero.summary)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-stone-300/40 dark:border-white/10">
+              <button type="button" data-action="open" data-id="${esc(hero.id)}" class="text-xs font-extrabold text-[#1C1917] dark:text-white hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">
+                مطالعه خلاصه کامل ←
+              </button>
+              ${quickActionsHtml(hero)}
+            </div>
+          </div>
+        </article>`;
+
+        // Tall Spotlight Card
+        if (spotlight) {
+          const spotCover = spotlight.image || buildEditorialCover(spotlight.category, 15);
+          const spotRead = state.readIds.has(spotlight.id) ? 'article-read' : '';
+          html += `<article class="md:col-span-5 glass-card rounded-3xl overflow-hidden flex flex-col ${spotRead}">
+            <div class="relative h-44 overflow-hidden cursor-pointer group" data-action="open" data-id="${esc(spotlight.id)}">
+              <img src="${esc(spotCover)}" alt="${esc(spotlight.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.src='${buildEditorialCover(spotlight.category, 25)}'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+              <div class="absolute top-3 right-3">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-black/45 text-white backdrop-blur-md border border-white/20">${esc(spotlight.categoryLabel)}</span>
+              </div>
+              <div class="absolute bottom-3 right-3">
+                ${multiSourceBadge(spotlight.relatedSourcesCount)}
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="cursor-pointer" data-action="open" data-id="${esc(spotlight.id)}">
+                <span class="source-meta text-xs font-extrabold block mb-1.5">${esc(spotlight.source)}</span>
+                <h3 class="text-base sm:text-lg font-black leading-snug mb-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(spotlight.title)}</h3>
+                <p class="text-xs sm:text-sm leading-7 text-stone-600 dark:text-slate-300 line-clamp-3">${esc(spotlight.summary)}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-300/40 dark:border-white/10">
+                ${dualTimestampHtml(spotlight)}
+                ${quickActionsHtml(spotlight)}
+              </div>
+            </div>
+          </article>`;
+        }
+
+        html += `</div>`;
+
+        // Balanced Horizontal Cards Below
+        if (rest.length) {
+          html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">`;
+          html += rest
+            .map((a, idx) => {
+              const readCls = state.readIds.has(a.id) ? 'article-read' : '';
+              const thumb = a.image || buildEditorialCover(a.category, 30 + idx);
+              return `<article class="glass-card rounded-3xl p-4 flex flex-col justify-between gap-3 ${readCls}">
+                <div class="flex gap-3.5 cursor-pointer" data-action="open" data-id="${esc(a.id)}">
+                  <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 border border-stone-300/40 dark:border-white/10">
+                    <img src="${esc(thumb)}" alt="${esc(a.title)}" class="w-full h-full object-cover" loading="lazy" onerror="this.src='${buildEditorialCover(a.category, 40 + idx)}'" />
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span class="source-meta text-[11px] font-extrabold">${esc(a.source)}</span>
+                      <span class="text-stone-400">•</span>
+                      <span class="text-[11px] font-bold text-stone-500 dark:text-slate-400">${esc(a.categoryLabel)}</span>
+                    </div>
+                    <h3 class="text-sm sm:text-[15px] font-extrabold leading-snug line-clamp-2 hover:text-[#5B5BD6] dark:hover:text-indigo-300 transition">${esc(a.title)}</h3>
+                    <p class="text-xs leading-6 text-stone-600 dark:text-slate-300 line-clamp-2 mt-1">${esc(a.summary)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-stone-300/35 dark:border-white/10">
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${dualTimestampHtml(a)}
+                    ${multiSourceBadge(a.relatedSourcesCount)}
+                  </div>
+                  ${quickActionsHtml(a)}
+                </div>
+              </article>`;
+            })
+            .join('');
+          html += `</div>`;
+        }
+
+        els.articlesOutput.innerHTML = html;
+      }
+
+      // --- Render Live Stream Sidebar ---
+      function renderLiveStream() {
+        const isNewest = state.streamTab === 'newest';
+        els.streamNewestBtn.className = `px-3 py-1 rounded-full font-bold transition ${
+          isNewest
+            ? 'bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-sm'
+            : 'text-stone-600 dark:text-slate-300'
+        }`;
+        els.streamTrendingBtn.className = `px-3 py-1 rounded-full font-bold transition ${
+          !isNewest
+            ? 'bg-[#1C1917] text-[#F5F0E6] dark:bg-[#F5F0E6] dark:text-[#1C1917] shadow-sm'
+            : 'text-stone-600 dark:text-slate-300'
+        }`;
+
+        const sorted = [...state.articles]
+          .sort((a, b) => (isNewest ? b.timestamp - a.timestamp : b.relatedSourcesCount - a.relatedSourcesCount || b.timestamp - a.timestamp))
+          .slice(0, 7);
+
+        els.liveStreamList.innerHTML = sorted
+          .map((a, idx) => {
+            const readCls = state.readIds.has(a.id) ? 'opacity-60' : '';
+            return `<button type="button" data-action="open" data-id="${esc(a.id)}" class="w-full text-right py-3 first:pt-1 last:pb-1 group flex items-start gap-3 hover:opacity-100 transition ${readCls}">
+              <span class="num w-6 h-6 rounded-full bg-stone-900/5 dark:bg-white/10 text-stone-700 dark:text-slate-200 text-xs flex items-center justify-center shrink-0 mt-0.5">${toFa(idx + 1)}</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="source-meta text-[11px] font-extrabold truncate">${esc(a.source)}</span>
+                  <span class="num text-[11px] text-stone-500 dark:text-slate-400 shrink-0">${esc(a.relativeTime)}</span>
+                </div>
+                <p class="text-xs sm:text-[13px] font-bold leading-6 text-stone-800 dark:text-slate-100 group-hover:text-[#5B5BD6] dark:group-hover:text-indigo-300 transition line-clamp-2">${esc(a.title)}</p>
+                ${a.relatedSourcesCount >= 2 ? `<div class="mt-1.5">${multiSourceBadge(a.relatedSourcesCount)}</div>` : ''}
+              </div>
+            </button>`;
+          })
+          .join('');
+      }
+
+      // --- Modal Bookmark Button Sync ---
+      function syncModalBookmarkButtons(articleId) {
+        const bookmarked = state.bookmarkIds.has(articleId);
+        const label = bookmarked ? 'نشان‌شده ★' : 'افزودن به نشان‌شده‌ها';
+        const cls = bookmarked
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border bg-[#FDE68A] border-amber-400 text-[#1C1917] shadow-sm transition'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border border-stone-300/70 dark:border-white/15 bg-white/65 dark:bg-white/10 text-stone-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/20 transition';
+
+        els.modalBookmarkTop.className = cls;
+        els.modalBookmarkTop.textContent = label;
+        els.modalBookmarkFooter.className = cls;
+        els.modalBookmarkFooter.textContent = label;
+      }
+
+      // --- Open / Close Article Reader Modal ---
+      function openModal(articleId) {
+        const article = state.articles.find((a) => a.id === articleId);
+        if (!article) return;
+
+        state.activeModalId = article.id;
+
+        // Mark as read automatically
+        if (!state.readIds.has(article.id)) {
+          state.readIds.add(article.id);
+          storage.set('nabz_read_ids', Array.from(state.readIds));
+          renderControlStates();
+          renderMainFeed();
+          renderLiveStream();
+        }
+
+        // Populate Modal Content
+        els.modalCategoryPill.textContent = article.categoryLabel;
+        if (article.isBreaking) {
+          els.modalBreakingBadge.textContent = '⚡ خبر فوری';
+          els.modalBreakingBadge.classList.remove('hidden');
+        } else {
+          els.modalBreakingBadge.classList.add('hidden');
+        }
+
+        const coverUrl = article.image || buildEditorialCover(article.category, 99);
+        els.modalMediaWrap.innerHTML = `
+          <img src="${esc(coverUrl)}" alt="${esc(article.title)}" class="w-full h-full object-cover" onerror="this.src='${buildEditorialCover(article.category, 88)}'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+        `;
+
+        els.modalSource.textContent = article.source;
+        els.modalJalaliTime.textContent = `${jalaliShortFromFull(article.jalaliDate)} (${article.jalaliDate}) • ${article.time}`;
+        els.modalRelativeTime.textContent = article.relativeTime;
+        els.modalReadTime.textContent = article.readTime;
+
+        if (article.relatedSourcesCount >= 2) {
+          els.modalSourcesCount.textContent = `🔥 پوشش در ${toFa(article.relatedSourcesCount)} منبع`;
+          els.modalSourcesCount.classList.remove('hidden');
+        } else {
+          els.modalSourcesCount.classList.add('hidden');
+        }
+
+        els.modalTitle.textContent = article.title;
+        els.modalSummary.textContent = article.summary;
+        els.modalTags.innerHTML = (article.tags || [])
+          .map((tag) => `<span class="px-3 py-1 rounded-full text-xs font-bold bg-stone-900/5 dark:bg-white/10 text-stone-700 dark:text-slate-300">#${esc(tag)}</span>`)
+          .join('');
+
+        els.modalExternalLink.href = article.url;
+        syncModalBookmarkButtons(article.id);
+
+        // Animate Open
+        els.modal.classList.remove('hidden');
+        els.modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        requestAnimationFrame(() => {
+          els.modal.classList.remove('opacity-0');
+          els.modal.classList.add('opacity-100');
+          els.modalPanel.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
+          els.modalPanel.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+        });
+      }
+
+      function closeModal() {
+        if (!state.activeModalId) return;
+        els.modal.classList.add('opacity-0');
+        els.modal.classList.remove('opacity-100');
+        els.modalPanel.classList.add('opacity-0', 'scale-95', 'translate-y-4');
+        els.modalPanel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+        setTimeout(() => {
+          els.modal.classList.add('hidden');
+          els.modal.classList.remove('flex');
+          document.body.style.overflow = '';
+          state.activeModalId = null;
+        }, 280);
+      }
+
+      // --- Toggle Bookmark ---
+      function toggleBookmark(articleId) {
+        if (state.bookmarkIds.has(articleId)) {
+          state.bookmarkIds.delete(articleId);
+          showToast('از نشان‌شده‌ها حذف شد');
+        } else {
+          state.bookmarkIds.add(articleId);
+          showToast('به نشان‌شده‌ها اضافه شد ★');
+        }
+        storage.set('nabz_bookmark_ids', Array.from(state.bookmarkIds));
+        renderCategoryPills();
+        renderMainFeed();
+        if (state.activeModalId === articleId) {
+          syncModalBookmarkButtons(articleId);
+        }
+      }
+
+      // --- Render All ---
+      function renderAll() {
+        renderControlStates();
+        renderCategoryPills();
+        renderTicker();
+        renderMainFeed();
+        renderLiveStream();
+      }
+
+      // --- Fetch News from /api/news with Resilient Fallback ---
+      async function loadNews(isManual = false) {
+        if (isManual) {
+          els.refreshIcon.classList.add('animate-spin');
+        }
+
+        const canFetchRelative = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        let loadedLive = false;
+
+        if (canFetchRelative) {
+          try {
+            const res = await fetch('/api/news', { headers: { Accept: 'application/json' } });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && Array.isArray(data.articles) && data.articles.length > 0) {
+                state.articles = data.articles;
+                state.isLive = true;
+                state.meta = {
+                  sourcesOk: data.meta?.sourcesOk ?? 0,
+                  sourcesTotal: data.meta?.sourcesTotal ?? 10,
+                  updatedTime: data.updatedTime || getCurrentTehranJalali().time,
+                };
+                loadedLive = true;
+              }
+            }
+          } catch {
+            // Fall through gracefully to fallback layer
+          }
+        }
+
+        if (!loadedLive) {
+          state.articles = createFallbackArticles();
+          state.isLive = false;
+          state.meta = {
+            sourcesOk: 6,
+            sourcesTotal: 10,
+            updatedTime: getCurrentTehranJalali().time,
+          };
+        }
+
+        // Update Connection UI
+        if (state.isLive) {
+          els.fallbackBanner.classList.add('hidden');
+          els.connectionPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25';
+          els.connectionPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>زنده</span>';
+          els.sourcesHealth.textContent = `${toFa(state.meta.sourcesOk)} از ${toFa(state.meta.sourcesTotal)} منبع`;
+        } else {
+          els.fallbackBanner.classList.remove('hidden');
+          els.connectionPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FDE68A] text-[#1C1917]';
+          els.connectionPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-700"></span><span>پیش‌نمایش آفلاین</span>';
+          els.sourcesHealth.textContent = 'حالت آفلاین';
+        }
+
+        els.lastSyncTime.textContent = state.meta.updatedTime;
+        renderAll();
+
+        if (isManual) {
+          setTimeout(() => els.refreshIcon.classList.remove('animate-spin'), 450);
+          showToast(state.isLive ? 'اخبار زنده به‌روزرسانی شد' : 'اتصال به سرور برقرار نشد (حالت پیش‌نمایش)');
+        }
+      }
+
+      // --- Event Listeners ---
+      els.themeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      els.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderControlStates();
+        renderMainFeed();
+      });
+
+      els.searchClear.addEventListener('click', () => {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        renderControlStates();
+        renderMainFeed();
+        els.searchInput.focus();
+      });
+
+      els.unreadToggle.addEventListener('click', () => {
+        state.unreadOnly = !state.unreadOnly;
+        renderControlStates();
+        renderMainFeed();
+      });
+
+      els.viewBentoBtn.addEventListener('click', () => {
+        state.viewMode = 'bento';
+        storage.set('nabz_view_mode', 'bento');
+        renderControlStates();
+        renderMainFeed();
+      });
+
+      els.viewCompactBtn.addEventListener('click', () => {
+        state.viewMode = 'compact';
+        storage.set('nabz_view_mode', 'compact');
+        renderControlStates();
+        renderMainFeed();
+      });
+
+      els.refreshBtn.addEventListener('click', () => loadNews(true));
+      els.retryLiveBtn.addEventListener('click', () => loadNews(true));
+
+      els.streamNewestBtn.addEventListener('click', () => {
+        state.streamTab = 'newest';
+        renderLiveStream();
+      });
+
+      els.streamTrendingBtn.addEventListener('click', () => {
+        state.streamTab = 'trending';
+        renderLiveStream();
+      });
+
+      els.categoryPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-category]');
+        if (!btn) return;
+        state.category = btn.dataset.category;
+        renderCategoryPills();
+        renderMainFeed();
+      });
+
+      // Delegated clicks for articles, ticker, sidebar, reset button
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#reset-filters-btn')) {
+          state.category = 'all';
+          state.searchQuery = '';
+          state.unreadOnly = false;
+          els.searchInput.value = '';
+          renderAll();
+          return;
+        }
+
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        const { action, id } = actionEl.dataset;
+        if (!id) return;
+
+        if (action === 'bookmark') {
+          e.stopPropagation();
+          toggleBookmark(id);
+        } else if (action === 'copy') {
+          e.stopPropagation();
+          const art = state.articles.find((a) => a.id === id);
+          if (art) copyText(art.url);
+        } else if (action === 'open') {
+          openModal(id);
+        }
+      });
+
+      // Modal Events
+      els.modalCloseBtn.addEventListener('click', closeModal);
+      els.modal.addEventListener('click', (e) => {
+        if (e.target === els.modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activeModalId) closeModal();
+      });
+
+      els.modalBookmarkTop.addEventListener('click', () => {
+        if (state.activeModalId) toggleBookmark(state.activeModalId);
+      });
+      els.modalBookmarkFooter.addEventListener('click', () => {
+        if (state.activeModalId) toggleBookmark(state.activeModalId);
+      });
+      els.modalCopyBtn.addEventListener('click', () => {
+        const art = state.articles.find((a) => a.id === state.activeModalId);
+        if (art) copyText(art.url);
+      });
+
+      // --- Init ---
+      applyTheme();
+      renderHeaderDate();
+      loadNews(false);
+    })();
+  </script>
+</body>
+</html>

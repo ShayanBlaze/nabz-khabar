@@ -1,0 +1,10 @@
+{
+  "name": "nabz-khabar",
+  "version": "1.0.0",
+  "description": "نبضِ خبر — وب‌اپلیکیشن خبری شخصی و لحظه‌ای بدون هزینه برای دیپلوی روی Vercel",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
